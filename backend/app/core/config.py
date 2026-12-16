@@ -10,12 +10,12 @@ class Settings(BaseSettings):
 
     database_url: str | None = None
 
-    # ── PostgreSQL (preferred — read from env when set) ──
+    # ── PostgreSQL ──
     postgres_host: str = "localhost"
     postgres_port: int = 5432
-    postgres_user: str = "Bloomcraft"
-    postgres_password: str = "Bloomcraft"
-    postgres_db: str = "Bloomcraft"
+    postgres_user: str = "tolab"
+    postgres_password: str = "tolab"
+    postgres_db: str = "tolab"
 
     # ── Logging ──
     log_level: str = "INFO"
@@ -50,15 +50,10 @@ class Settings(BaseSettings):
     def resolved_database_url(self) -> str:
         if self.database_url:
             return self.database_url
-        # If POSTGRES_HOST was explicitly set (not default), assume PostgreSQL
-        import os
-        if os.environ.get("POSTGRES_HOST"):
-            return (
-                f"postgresql+asyncpg://{self.postgres_user}:{self.postgres_password}"
-                f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
-            )
-        # Fall back to SQLite for local dev without Docker
-        return "sqlite+aiosqlite:///./Bloomcraft.db"
+        return (
+            f"postgresql+asyncpg://{self.postgres_user}:{self.postgres_password}"
+            f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
+        )
 
     @property
     def smtp_configured(self) -> bool:
