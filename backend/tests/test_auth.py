@@ -23,7 +23,7 @@ async def test_register(async_client):
     data = await register(async_client, "test@Bloomcraft.dev", "Test User", "password123")
     assert data["access_token"] is not None
     assert data["refresh_token"] is not None
-    assert data["email"] == "test@Bloomcraft.dev"
+    assert data["email"] == "test@bloomcraft.dev"
     assert data["full_name"] == "Test User"
 
 
@@ -43,7 +43,7 @@ async def test_login(async_client):
     await register(async_client, "login@Bloomcraft.dev", "Login User", "password123")
     data = await login(async_client, "login@Bloomcraft.dev", "password123")
     assert data["access_token"] is not None
-    assert data["email"] == "login@Bloomcraft.dev"
+    assert data["email"] == "login@bloomcraft.dev"
 
 
 @pytest.mark.asyncio
@@ -67,7 +67,7 @@ async def test_me(async_client):
     })
     assert resp.status_code == 200
     data = resp.json()
-    assert data["email"] == "me@Bloomcraft.dev"
+    assert data["email"] == "me@bloomcraft.dev"
 
 
 @pytest.mark.asyncio

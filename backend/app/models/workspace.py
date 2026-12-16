@@ -29,8 +29,8 @@ class Workspace(Base):
     plan: Mapped[str] = mapped_column(String(50), default="free")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
-    members = relationship("WorkspaceMember", back_populates="workspace")
-    invitations = relationship("Invitation", back_populates="workspace")
+    members = relationship("WorkspaceMember", back_populates="workspace", cascade="all, delete-orphan")
+    invitations = relationship("Invitation", back_populates="workspace", cascade="all, delete-orphan")
 
 
 class WorkspaceMember(Base):

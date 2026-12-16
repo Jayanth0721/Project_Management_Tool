@@ -34,6 +34,38 @@ async def test_create_workspace(async_client):
 
 
 @pytest.mark.asyncio
+async def test_workspace_crud_workflow(async_client):
+    login_data = await login(async_client, (await register(
+        async_client, "workspace-crud@Bloomcraft.dev", "Workspace CRUD", "password123"
+    ))["email"], "password123")
+    headers = {"Authorization": f"Bearer {login_data['access_token']}"}
+
+    create_resp = await async_client.post("/api/v1/workspaces", json={
+        "name": "Workspace Before",
+        "slug": "workspace-crud",
+    }, headers=headers)
+    assert create_resp.status_code == 201
+    workspace_id = create_resp.json()["id"]
+
+    read_resp = await async_client.get(f"/api/v1/workspaces/{workspace_id}", headers=headers)
+    assert read_resp.status_code == 200
+    assert read_resp.json()["name"] == "Workspace Before"
+
+    update_resp = await async_client.patch(f"/api/v1/workspaces/{workspace_id}", json={
+        "name": "Workspace After",
+    }, headers=headers)
+    assert update_resp.status_code == 200
+    assert update_resp.json()["name"] == "Workspace After"
+
+    delete_resp = await async_client.delete(f"/api/v1/workspaces/{workspace_id}", headers=headers)
+    assert delete_resp.status_code == 204
+    read_deleted_resp = await async_client.get(
+        f"/api/v1/workspaces/{workspace_id}", headers=headers
+    )
+    assert read_deleted_resp.status_code == 404
+
+
+@pytest.mark.asyncio
 async def test_create_workspace_duplicate_slug(async_client):
     login_data = await login(async_client, (await register(async_client, "ws-dup@Bloomcraft.dev", "Dupper", "password123"))["email"], "password123")
     token = login_data["access_token"]
