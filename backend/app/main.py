@@ -7,8 +7,6 @@ from app.core.config import settings
 from app.core.redis import get_redis, close_redis
 from app.core.logging import configure_logging
 from app.core.middleware import RateLimitMiddleware, add_request_id_middleware, add_csrf_middleware, add_workspace_context_middleware
-from app.db.base import Base
-from app.db.session import engine
 from app.api.v1 import api_router
 
 configure_logging(settings.log_level)
@@ -16,9 +14,6 @@ configure_logging(settings.log_level)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-
     # Seed built-in page templates
     from app.db.session import async_session_factory
     from app.services.page_template_service import seed_builtin_templates
