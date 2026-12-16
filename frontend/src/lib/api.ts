@@ -1,4 +1,4 @@
-import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
+﻿import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { useAuthStore } from "@/stores/authStore";
 
 const api = axios.create({
@@ -13,7 +13,7 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
     config.headers.Authorization = `Bearer ${token}`;
   }
   if (config.headers && config.method && !["get", "head", "options"].includes(config.method)) {
-    config.headers["X-CSRF-Token"] = "tolab-csrf";
+    config.headers["X-CSRF-Token"] = "Bloomcraft-csrf";
   }
   return config;
 });

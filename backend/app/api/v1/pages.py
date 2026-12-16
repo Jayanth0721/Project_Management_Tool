@@ -16,6 +16,8 @@ from app.services.page_service import (
     update_page as update_page_svc,
     delete_page as delete_page_svc,
 )
+import asyncio
+from app.services.page_template_service import parse_and_notify_mentions
 
 router = APIRouter()
 
@@ -144,6 +146,11 @@ async def update_page(
         raise NotFoundError("Page not found in this space")
 
     page = await update_page_svc(db, page, data, current_user.id)
+    # Parse @mentions and notify (non-blocking)
+    if "body" in data:
+        asyncio.create_task(
+            parse_and_notify_mentions(db, page.body, page.id, page.title, current_user.id)
+        )
     return _page_to_dict(page)
 
 

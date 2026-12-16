@@ -5,6 +5,7 @@ import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage";
 import { AcceptInvitationPage } from "@/pages/AcceptInvitationPage";
 import { ResetPasswordPage } from "@/pages/ResetPasswordPage";
 import { OnboardingPage } from "@/pages/OnboardingPage";
+import { LandingPage } from "@/pages/LandingPage";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { DashboardPage } from "@/pages/app/DashboardPage";
 import { ProfilePage } from "@/pages/app/ProfilePage";
@@ -13,7 +14,7 @@ import { ProjectsPage } from "@/pages/app/ProjectsPage";
 import { SpacesPage } from "@/pages/app/SpacesPage";
 import { SearchPage } from "@/pages/app/SearchPage";
 import { AboutPage } from "@/pages/app/AboutPage";
-import { NotificationsPage } from "@/pages/app/NotificationsPage";
+import { NotificationsPage as _NotificationsPage } from "@/pages/app/NotificationsPage"; // kept for type compat
 import { IssueDetailPage } from "@/pages/app/IssueDetailPage";
 import { PageDetailPage } from "@/pages/app/PageDetailPage";
 import { SpacePage } from "@/pages/app/SpacePage";
@@ -22,8 +23,12 @@ import { ProjectDetailPage } from "@/pages/app/ProjectDetailPage";
 import { BoardPage } from "@/pages/app/BoardPage";
 import { BacklogPage } from "@/pages/app/BacklogPage";
 import { GanttPage } from "@/pages/app/GanttPage";
-import { InvitePage } from "@/pages/app/InvitePage";
 import { PluginsPage } from "@/pages/app/PluginsPage";
+import { SecurityPage } from "@/pages/app/SecurityPage";
+import { AppearancePage } from "@/pages/app/AppearancePage";
+import { NotificationPrefsPage } from "@/pages/app/NotificationPrefsPage";
+import { EpicsRoadmapPage } from "@/pages/app/EpicsRoadmapPage";
+import { AutomationPage } from "@/pages/app/AutomationPage";
 
 const rootRoute = createRootRoute({
   component: () => <Outlet />,
@@ -57,6 +62,24 @@ const workspaceSettingsRoute = createRoute({
   component: WorkspaceSettingsPage,
 });
 
+const securityRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/settings/security",
+  component: SecurityPage,
+});
+
+const appearanceRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/settings/appearance",
+  component: AppearancePage,
+});
+
+const notificationPrefsRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/settings/notifications",
+  component: NotificationPrefsPage,
+});
+
 const projectsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/projects",
@@ -84,13 +107,7 @@ const aboutRoute = createRoute({
 const notificationsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/notifications",
-  component: NotificationsPage,
-});
-
-const inviteRoute = createRoute({
-  getParentRoute: () => appRoute,
-  path: "/invite",
-  component: InvitePage,
+  component: _NotificationsPage,
 });
 
 const pluginsRoute = createRoute({
@@ -129,6 +146,18 @@ const ganttRoute = createRoute({
   component: GanttPage,
 });
 
+const roadmapRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/projects/$projectKey/roadmap",
+  component: EpicsRoadmapPage,
+});
+
+const automationRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/projects/$projectKey/automation",
+  component: AutomationPage,
+});
+
 const spaceRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/spaces/$spaceKey",
@@ -148,6 +177,7 @@ const pageDetailRoute = createRoute({
 });
 
 const routeTree = rootRoute.addChildren([
+  createRoute({ getParentRoute: () => rootRoute, path: "/", component: LandingPage }),
   createRoute({ getParentRoute: () => rootRoute, path: "/login", component: LoginPage }),
   createRoute({ getParentRoute: () => rootRoute, path: "/register", component: RegisterPage }),
   createRoute({ getParentRoute: () => rootRoute, path: "/forgot-password", component: ForgotPasswordPage }),
@@ -163,18 +193,23 @@ const routeTree = rootRoute.addChildren([
     aboutRoute,
     searchRoute,
     notificationsRoute,
-    inviteRoute,
     pluginsRoute,
+    securityRoute,
+    appearanceRoute,
+    notificationPrefsRoute,
     issueDetailRoute,
     boardRoute,
     backlogRoute,
     ganttRoute,
+    roadmapRoute,
+    automationRoute,
     spacesRoute,
     spaceRoute,
     pageCreateRoute,
     pageDetailRoute,
   ]),
-  createRoute({ getParentRoute: () => rootRoute, path: "/", component: LoginPage }),
+
+
 ]);
 
 export const router = createRouter({

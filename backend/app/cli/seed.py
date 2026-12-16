@@ -1,4 +1,4 @@
-import asyncio
+﻿import asyncio
 import uuid
 from sqlalchemy import select
 from datetime import datetime, timezone
@@ -15,14 +15,14 @@ from app.services.space_service import create_space as create_space_svc
 from app.services.page_service import create_page as create_page_svc
 from app.services.workspace_service import create_workspace
 
-SEED_USER_EMAIL = "admin@tolab.dev"
-SEED_USER_NAME = "Tolab Admin"
-SEED_USER_PASSWORD = "tolab-admin"
-SEED_WORKSPACE_NAME = "Tolab HQ"
-SEED_WORKSPACE_SLUG = "tolab-hq"
+SEED_USER_EMAIL = "admin@Bloomcraft.dev"
+SEED_USER_NAME = "Bloomcraft Admin"
+SEED_USER_PASSWORD = "Bloomcraft-admin"
+SEED_WORKSPACE_NAME = "Bloomcraft HQ"
+SEED_WORKSPACE_SLUG = "Bloomcraft-hq"
 
 PROJECTS = [
-    {"key": "TOL", "name": "Tolab Platform", "type": "software"},
+    {"key": "TOL", "name": "Bloomcraft Platform", "type": "software"},
     {"key": "MOB", "name": "Mobile App", "type": "software"},
     {"key": "DOCS", "name": "Documentation", "type": "business"},
 ]
@@ -50,7 +50,7 @@ SPACES = [
 
 PAGES = {
     "eng": [
-        {"title": "Architecture Overview", "body": "<h2>System Architecture</h2><p>Tolab is built as a monorepo with FastAPI backend and React frontend.</p><ul><li>Backend: Python 3.12 + FastAPI + SQLAlchemy</li><li>Frontend: React 19 + TypeScript + Tailwind v4</li><li>Database: SQLite (dev) / PostgreSQL (prod)</li></ul>"},
+        {"title": "Architecture Overview", "body": "<h2>System Architecture</h2><p>Bloomcraft is built as a monorepo with FastAPI backend and React frontend.</p><ul><li>Backend: Python 3.12 + FastAPI + SQLAlchemy</li><li>Frontend: React 19 + TypeScript + Tailwind v4</li><li>Database: SQLite (dev) / PostgreSQL (prod)</li></ul>"},
         {"title": "Coding Standards", "body": "<h2>Coding Standards</h2><p>All code must follow these conventions:</p><ol><li>TypeScript strict mode for frontend</li><li>Pydantic v2 schemas for all API models</li><li>Async SQLAlchemy for all DB operations</li><li>No hardcoded secrets — use .env</li></ol>"},
     ],
     "design": [

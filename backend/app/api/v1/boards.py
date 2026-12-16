@@ -22,13 +22,26 @@ from app.services.board_service import (
 router = APIRouter()
 
 
+import json
+from pydantic import BaseModel
+from typing import Literal
+
+
 def board_to_dict(b: Board) -> dict:
+    wip: dict = {}
+    if b.wip_limits_json:
+        try:
+            wip = json.loads(b.wip_limits_json)
+        except Exception:
+            pass
     return {
         "id": str(b.id),
         "project_id": str(b.project_id),
         "name": b.name,
         "type": b.type,
         "filter_json": b.filter_json,
+        "swimlane_by": b.swimlane_by,
+        "wip_limits": wip,
         "created_at": b.created_at.isoformat() if b.created_at else None,
     }
 
@@ -128,3 +141,64 @@ async def delete_board_route(
     if board is None or board.project_id != project.id:
         raise NotFoundError("Board not found")
     await delete_board_svc(db, board)
+
+
+# ── WIP Limits ────────────────────────────────────────────────────────────────
+
+class WipLimitsBody(BaseModel):
+    # e.g. {"In Progress": 3, "Review": 2}
+    limits: dict[str, int]
+
+
+@router.patch("/{project_key}/boards/{board_id}/wip-limits")
+async def set_wip_limits(
+    project_key: str,
+    board_id: UUID,
+    body: WipLimitsBody,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(select(Project).where(Project.key == project_key))
+    project = result.scalar_one_or_none()
+    if project is None:
+        raise NotFoundError("Project not found")
+    member = await db.get(WorkspaceMember, (project.workspace_id, current_user.id))
+    if member is None or member.role not in ("owner", "admin"):
+        raise AuthError("Admin access required", status.HTTP_403_FORBIDDEN)
+    board = await db.get(Board, board_id)
+    if board is None or board.project_id != project.id:
+        raise NotFoundError("Board not found")
+    board.wip_limits_json = json.dumps(body.limits)
+    await db.commit()
+    await db.refresh(board)
+    return board_to_dict(board)
+
+
+# ── Swimlane ──────────────────────────────────────────────────────────────────
+
+class SwimlaneBody(BaseModel):
+    swimlane_by: Literal["none", "assignee", "epic", "priority"]
+
+
+@router.patch("/{project_key}/boards/{board_id}/swimlane")
+async def set_swimlane(
+    project_key: str,
+    board_id: UUID,
+    body: SwimlaneBody,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(select(Project).where(Project.key == project_key))
+    project = result.scalar_one_or_none()
+    if project is None:
+        raise NotFoundError("Project not found")
+    member = await db.get(WorkspaceMember, (project.workspace_id, current_user.id))
+    if member is None or member.role not in ("owner", "admin"):
+        raise AuthError("Admin access required", status.HTTP_403_FORBIDDEN)
+    board = await db.get(Board, board_id)
+    if board is None or board.project_id != project.id:
+        raise NotFoundError("Board not found")
+    board.swimlane_by = body.swimlane_by
+    await db.commit()
+    await db.refresh(board)
+    return board_to_dict(board)

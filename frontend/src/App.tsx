@@ -1,4 +1,4 @@
-import { RouterProvider } from "@tanstack/react-router";
+﻿import { RouterProvider } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { router } from "@/router";
 import { useEffect } from "react";
@@ -49,7 +49,7 @@ export function App() {
   }, [autoLogout, autoLogoutMinutes, loginTime, logout]);
 
   useEffect(() => {
-    const stored = localStorage.getItem("tolab_refresh");
+    const stored = localStorage.getItem("Bloomcraft_refresh");
     if (!stored) {
       setLoading(false);
       return;
@@ -58,11 +58,11 @@ export function App() {
       .then((r) => {
         setTokens(r.data.access_token, r.data.refresh_token);
         setUser(r.data.user_id, r.data.email, r.data.full_name);
-        localStorage.setItem("tolab_refresh", r.data.refresh_token);
+        localStorage.setItem("Bloomcraft_refresh", r.data.refresh_token);
         recordLogin();
       })
       .catch(() => {
-        localStorage.removeItem("tolab_refresh");
+        localStorage.removeItem("Bloomcraft_refresh");
         setLoading(false);
       });
   }, [setTokens, setUser, setLoading]);

@@ -1,4 +1,4 @@
-import { create } from "zustand";
+﻿import { create } from "zustand";
 
 interface AuthState {
   accessToken: string | null;
@@ -25,7 +25,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   isAuthenticated: false,
 
   setTokens: (access, refresh) => {
-    localStorage.setItem("tolab_refresh", refresh);
+    localStorage.setItem("Bloomcraft_refresh", refresh);
     set({
       accessToken: access,
       refreshToken: refresh,
@@ -44,7 +44,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   setLoading: (v) => set({ isLoading: v }),
 
   logout: () => {
-    localStorage.removeItem("tolab_refresh");
+    localStorage.removeItem("Bloomcraft_refresh");
     set({
       accessToken: null,
       refreshToken: null,

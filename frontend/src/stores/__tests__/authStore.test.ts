@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+﻿import { describe, it, expect, beforeEach } from "vitest";
 import { useAuthStore } from "../authStore";
 
 describe("authStore", () => {
@@ -29,7 +29,7 @@ describe("authStore", () => {
     expect(state.refreshToken).toBe("refresh456");
     expect(state.isAuthenticated).toBe(true);
     expect(state.isLoading).toBe(false);
-    expect(localStorage.getItem("tolab_refresh")).toBe("refresh456");
+    expect(localStorage.getItem("Bloomcraft_refresh")).toBe("refresh456");
   });
 
   it("setUser updates user info", () => {
@@ -58,6 +58,6 @@ describe("authStore", () => {
     expect(state.fullName).toBeNull();
     expect(state.isAuthenticated).toBe(false);
     expect(state.isLoading).toBe(false);
-    expect(localStorage.getItem("tolab_refresh")).toBeNull();
+    expect(localStorage.getItem("Bloomcraft_refresh")).toBeNull();
   });
 });

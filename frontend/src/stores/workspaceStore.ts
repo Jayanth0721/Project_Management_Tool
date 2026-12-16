@@ -1,4 +1,4 @@
-import { create } from "zustand";
+﻿import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 interface WorkspaceState {
@@ -16,6 +16,6 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       setWorkspace: (id, name) => set({ selectedWorkspaceId: id, selectedWorkspaceName: name }),
       clear: () => set({ selectedWorkspaceId: null, selectedWorkspaceName: null }),
     }),
-    { name: "tolab_workspace" },
+    { name: "Bloomcraft_workspace" },
   ),
 );

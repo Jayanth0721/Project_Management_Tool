@@ -1,6 +1,6 @@
-import { create } from "zustand";
+﻿import { create } from "zustand";
 
-const LS_KEY = "tolab_session";
+const LS_KEY = "Bloomcraft_session";
 
 interface SessionData {
   autoLogout: boolean;

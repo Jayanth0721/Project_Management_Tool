@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -7,8 +7,8 @@ import api from "@/lib/api";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import { Building2, Zap, Sparkles } from "lucide-react";
 
-const DEMO_WS_NAME = "Tolab HQ";
-const DEMO_WS_SLUG = "tolab-hq";
+const DEMO_WS_NAME = "Bloomcraft HQ";
+const DEMO_WS_SLUG = "Bloomcraft-hq";
 
 export function OnboardingPage() {
   const [name, setName] = useState("");
@@ -120,7 +120,7 @@ export function OnboardingPage() {
             {skipLoading ? <Spinner /> : <><Zap className="h-4 w-4" /> Use demo workspace</>}
           </Button>
           <p className="mt-2 text-center text-xs text-blue-300/40">
-            Auto-creates "Tolab HQ" workspace
+            Auto-creates "Bloomcraft HQ" workspace
           </p>
         </div>
       </div>

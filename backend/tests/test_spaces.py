@@ -1,4 +1,4 @@
-import pytest
+﻿import pytest
 
 
 async def register(async_client, email: str, full_name: str, password: str) -> dict:
@@ -20,7 +20,7 @@ async def login(async_client, email: str, password: str) -> dict:
 
 @pytest.mark.asyncio
 async def test_create_space(async_client):
-    login_data = await login(async_client, (await register(async_client, "space-creator@tolab.dev", "Creator", "password123"))["email"], "password123")
+    login_data = await login(async_client, (await register(async_client, "space-creator@Bloomcraft.dev", "Creator", "password123"))["email"], "password123")
     token = login_data["access_token"]
 
     ws_resp = await async_client.post("/api/v1/workspaces", json={
@@ -46,7 +46,7 @@ async def test_create_space(async_client):
 
 @pytest.mark.asyncio
 async def test_get_spaces(async_client):
-    login_data = await login(async_client, (await register(async_client, "space-lister@tolab.dev", "Lister", "password123"))["email"], "password123")
+    login_data = await login(async_client, (await register(async_client, "space-lister@Bloomcraft.dev", "Lister", "password123"))["email"], "password123")
     token = login_data["access_token"]
 
     ws_resp = await async_client.post("/api/v1/workspaces", json={
@@ -75,7 +75,7 @@ async def test_get_spaces(async_client):
 @pytest.mark.asyncio
 async def test_unauthorized_space_access(async_client):
     # User A creates workspace and space
-    login_data_a = await login(async_client, (await register(async_client, "user-a@tolab.dev", "UserA", "password123"))["email"], "password123")
+    login_data_a = await login(async_client, (await register(async_client, "user-a@Bloomcraft.dev", "UserA", "password123"))["email"], "password123")
     token_a = login_data_a["access_token"]
 
     ws_resp = await async_client.post("/api/v1/workspaces", json={
@@ -91,7 +91,7 @@ async def test_unauthorized_space_access(async_client):
     }, headers={"Authorization": f"Bearer {token_a}"})
 
     # User B is not a member
-    login_data_b = await login(async_client, (await register(async_client, "user-b@tolab.dev", "UserB", "password123"))["email"], "password123")
+    login_data_b = await login(async_client, (await register(async_client, "user-b@Bloomcraft.dev", "UserB", "password123"))["email"], "password123")
     token_b = login_data_b["access_token"]
 
     resp = await async_client.get(f"/api/v1/workspaces/{ws_id}/spaces/private", headers={

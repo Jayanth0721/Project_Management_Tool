@@ -1,4 +1,4 @@
-import time
+﻿import time
 import uuid
 import logging
 from collections.abc import Awaitable, Callable
@@ -113,7 +113,7 @@ def add_csrf_middleware(app: FastAPI):
                 return await call_next(request)
 
             csrf_header = request.headers.get("x-csrf-token")
-            if csrf_header != "tolab-csrf":
+            if csrf_header != "Bloomcraft-csrf":
                 logger.warning("CSRF check failed for %s %s", request.method, path)
                 return Response(
                     status_code=403,

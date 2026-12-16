@@ -1,4 +1,4 @@
-=== TOLAB — Quick commands & passwords ===
+﻿=== Bloomcraft — Quick commands & passwords ===
 
 # Start frontend dev server (port 5173)
 cd C:\nextlab\frontend
@@ -26,13 +26,13 @@ cd C:\nextlab\frontend
 npx tsc --noEmit
 
 # ── Demo credentials (after seeding) ──
-# Email:    admin@tolab.dev
-# Password: tolab-admin
+# Email:    admin@Bloomcraft.dev
+# Password: Bloomcraft-admin
 
 # ── Default DB credentials (from .env.example) ──
-# POSTGRES_USER: tolab
-# POSTGRES_PASSWORD: tolab
-# POSTGRES_DB: tolab
+# POSTGRES_USER: Bloomcraft
+# POSTGRES_PASSWORD: Bloomcraft
+# POSTGRES_DB: Bloomcraft
 # POSTGRES_HOST: localhost
 # POSTGRES_PORT: 5432
 

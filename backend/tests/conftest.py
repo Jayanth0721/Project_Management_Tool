@@ -1,12 +1,12 @@
-import os
+﻿import os
 import uuid
 
 os.environ["POSTGRES_HOST"] = "localhost"
 os.environ["POSTGRES_PORT"] = "5432"
 
-os.environ["POSTGRES_USER"] = "tolab"
-os.environ["POSTGRES_PASSWORD"] = "tolab"
-os.environ["POSTGRES_DB"] = "tolab"
+os.environ["POSTGRES_USER"] = "Bloomcraft"
+os.environ["POSTGRES_PASSWORD"] = "Bloomcraft"
+os.environ["POSTGRES_DB"] = "Bloomcraft"
 os.environ["SECRET_KEY"] = "test-secret-key-at-least-32-characters-long-for-jwt-hs256"
 os.environ["CORS_ORIGINS"] = "http://localhost:5173"
 

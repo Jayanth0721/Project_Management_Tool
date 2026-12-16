@@ -1,4 +1,4 @@
-from contextlib import asynccontextmanager
+﻿from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,13 +18,37 @@ configure_logging(settings.log_level)
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+
+    # Seed built-in page templates
+    from app.db.session import async_session_factory
+    from app.services.page_template_service import seed_builtin_templates
+    async with async_session_factory() as session:
+        await seed_builtin_templates(session)
+
     _redis = await get_redis()
+
+    # ── Background automation: due-date scan every 6 h ──────────────────────
+    import asyncio
+    from app.db.session import async_session_factory
+    from app.services.automation_service import fire_due_date_approaching
+
+    async def _due_date_scanner():
+        while True:
+            try:
+                async with async_session_factory() as session:
+                    await fire_due_date_approaching(session)
+            except Exception:
+                pass  # logged inside the service; don't crash the loop
+            await asyncio.sleep(6 * 3600)  # every 6 hours
+
+    task = asyncio.create_task(_due_date_scanner())
     yield
+    task.cancel()
     await close_redis()
 
 
 app = FastAPI(
-    title="Tolab API",
+    title="Bloomcraft API",
     version="0.1.0",
     docs_url="/docs",
     redoc_url="/redoc",
@@ -53,4 +77,4 @@ def health():
 
 @app.get("/")
 def root():
-    return {"message": "Tolab API is running", "docs": "/docs"}
+    return {"message": "Bloomcraft API is running", "docs": "/docs"}

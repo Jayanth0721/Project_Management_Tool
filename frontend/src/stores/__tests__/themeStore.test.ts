@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+﻿import { describe, it, expect, beforeEach } from "vitest";
 import { useThemeStore } from "../themeStore";
 
 describe("themeStore", () => {
@@ -14,11 +14,11 @@ describe("themeStore", () => {
   it("setTheme updates theme and persists to localStorage", () => {
     useThemeStore.getState().setTheme("dark");
     expect(useThemeStore.getState().theme).toBe("dark");
-    expect(localStorage.getItem("tolab_theme")).toBe("dark");
+    expect(localStorage.getItem("Bloomcraft_theme")).toBe("dark");
   });
 
   it("persists theme across store initialization", () => {
-    localStorage.setItem("tolab_theme", "dark");
+    localStorage.setItem("Bloomcraft_theme", "dark");
     const state = useThemeStore.getState();
     expect(state.theme).toBe("dark");
   });

@@ -175,3 +175,128 @@ async def complete_sprint_route(
         raise NotFoundError("Sprint not found")
     sprint = await complete_sprint(db, sprint)
     return sprint_to_dict(sprint)
+
+
+# ── Sprint Goal (inline edit) ─────────────────────────────────────────────────
+
+from pydantic import BaseModel as _BM
+
+
+class SprintGoalBody(_BM):
+    goal: str | None = None
+
+
+@router.patch("/{project_key}/sprints/{sprint_id}/goal")
+async def set_sprint_goal(
+    project_key: str,
+    sprint_id: UUID,
+    body: SprintGoalBody,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(select(Project).where(Project.key == project_key))
+    project = result.scalar_one_or_none()
+    if project is None:
+        raise NotFoundError("Project not found")
+    member = await db.get(WorkspaceMember, (project.workspace_id, current_user.id))
+    if member is None:
+        raise AuthError("Not a member", status.HTTP_403_FORBIDDEN)
+    sprint = await get_sprint(db, sprint_id)
+    if sprint is None or sprint.project_id != project.id:
+        raise NotFoundError("Sprint not found")
+    sprint.goal = body.goal
+    await db.commit()
+    await db.refresh(sprint)
+    return sprint_to_dict(sprint)
+
+
+# ── Epics Roadmap ─────────────────────────────────────────────────────────────
+
+from sqlalchemy import select as _sel
+from app.models.project import Issue as _Issue, IssueType as _IssueType  # noqa
+
+
+@router.get("/{project_key}/epics-roadmap")
+async def epics_roadmap(
+    project_key: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return all epics for the project with sprint + child issue info for the roadmap view."""
+    result = await db.execute(select(Project).where(Project.key == project_key))
+    project = result.scalar_one_or_none()
+    if project is None:
+        raise NotFoundError("Project not found")
+    member = await db.get(WorkspaceMember, (project.workspace_id, current_user.id))
+    if member is None:
+        raise AuthError("Not a member", status.HTTP_403_FORBIDDEN)
+
+    # Resolve the "Epic" issue type id for this project (by name, case-insensitive)
+    it_result = await db.execute(
+        _sel(_IssueType).where(_IssueType.project_id == project.id)
+    )
+    issue_types = it_result.scalars().all()
+    epic_type_ids = {str(t.id) for t in issue_types if t.name.lower() == "epic"}
+
+    # All issues
+    all_issues_r = await db.execute(
+        _sel(_Issue).where(_Issue.project_id == project.id)
+    )
+    all_issues = all_issues_r.scalars().all()
+
+    # Build child count map (parent_issue_id → count)
+    child_counts: dict[str, int] = {}
+    for i in all_issues:
+        if i.parent_issue_id:
+            k = str(i.parent_issue_id)
+            child_counts[k] = child_counts.get(k, 0) + 1
+
+    # All sprints for date ranges
+    sprints_r = await db.execute(
+        _sel(Sprint).where(Sprint.project_id == project.id)
+    )
+    sprints = {str(s.id): s for s in sprints_r.scalars().all()}
+
+    roadmap = []
+    for issue in all_issues:
+        # Include if it's an epic type OR has children (implicit epic)
+        is_epic = str(issue.issue_type_id) in epic_type_ids if issue.issue_type_id else False
+        has_children = str(issue.id) in child_counts
+
+        if not (is_epic or has_children):
+            continue
+
+        sprint = sprints.get(str(issue.sprint_id)) if issue.sprint_id else None
+        roadmap.append({
+            "id": str(issue.id),
+            "key": issue.key,
+            "summary": issue.summary,
+            "issue_type_id": str(issue.issue_type_id) if issue.issue_type_id else None,
+            "status_id": str(issue.status_id) if issue.status_id else None,
+            "priority_id": str(issue.priority_id) if issue.priority_id else None,
+            "assignee_id": str(issue.assignee_id) if issue.assignee_id else None,
+            "sprint_id": str(issue.sprint_id) if issue.sprint_id else None,
+            "sprint_name": sprint.name if sprint else None,
+            "sprint_start": sprint.start_date.isoformat() if sprint and sprint.start_date else None,
+            "sprint_end": sprint.end_date.isoformat() if sprint and sprint.end_date else None,
+            "sprint_state": sprint.state if sprint else None,
+            "child_count": child_counts.get(str(issue.id), 0),
+            "due_date": issue.due_date.isoformat() if issue.due_date else None,
+            "story_points": issue.story_points,
+            "created_at": issue.created_at.isoformat() if issue.created_at else None,
+        })
+
+    return {
+        "epics": roadmap,
+        "sprints": [
+            {
+                "id": str(s.id),
+                "name": s.name,
+                "goal": s.goal,
+                "state": s.state,
+                "start_date": s.start_date.isoformat() if s.start_date else None,
+                "end_date": s.end_date.isoformat() if s.end_date else None,
+            }
+            for s in sprints.values()
+        ],
+    }

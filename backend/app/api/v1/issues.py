@@ -13,6 +13,8 @@ from app.core.security import get_current_user
 from app.core.exceptions import NotFoundError, AuthError
 from app.schemas.issue import IssueCreate, IssueUpdate
 from app.core.pagination import Pagination, get_pagination
+import asyncio
+from app.services.automation_service import fire_issue_created, fire_issue_status_changed
 from app.services.issue_service import (
     create_issue,
     get_issues_for_project,
@@ -99,6 +101,8 @@ async def create_issue_route(
     await require_project_member(project, current_user.id, db)
     issue = await create_issue(db, project_key, project.id, body.model_dump(exclude_none=True), current_user.id)
     await log_activity(db, project.workspace_id, current_user.id, "created", "issue", str(issue.id), issue.summary)
+    # Fire automation rules (non-blocking)
+    asyncio.create_task(fire_issue_created(db, issue))
     return issue_to_dict(issue)
 
 
@@ -131,6 +135,9 @@ async def update_issue_route(
     if issue is None:
         raise NotFoundError("Issue not found")
     issue = await update_issue(db, issue, body.model_dump(exclude_none=True))
+    # Fire status-change automation if status_id was part of the update
+    if "status_id" in body.model_dump(exclude_none=True):
+        asyncio.create_task(fire_issue_status_changed(db, issue))
     return issue_to_dict(issue)
 
 
@@ -166,6 +173,7 @@ async def transition_issue_route(
     if issue is None:
         raise NotFoundError("Issue not found")
     issue = await transition_issue(db, issue, body.status_id)
+    asyncio.create_task(fire_issue_status_changed(db, issue))
     return issue_to_dict(issue)
 
 

@@ -6,26 +6,38 @@ import { Spinner } from "@/components/ui/Spinner";
 import api from "@/lib/api";
 import { useAuthStore } from "@/stores/authStore";
 import { useAuth } from "@/hooks/useAuth";
-import { useThemeStore, type Theme } from "@/stores/themeStore";
 import { useSessionStore } from "@/stores/sessionStore";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import { useToastStore } from "@/stores/toastStore";
-import { Sun, Moon, Timer } from "lucide-react";
+import { Timer, UserCircle2 } from "lucide-react";
 
-const themes: { key: Theme; label: string; icon: typeof Sun }[] = [
-  { key: "light", label: "Light", icon: Sun },
-  { key: "dark", label: "Dark", icon: Moon },
+const DURATIONS = [
+  { label: "30 min",  value: 30  },
+  { label: "45 min",  value: 45  },
+  { label: "1 hour",  value: 60  },
+  { label: "2 hours", value: 120 },
+  { label: "4 hours", value: 240 },
+  { label: "8 hours", value: 480 },
+  { label: "1 day",   value: 1440 },
 ];
 
 export function ProfilePage() {
   const { email, setUser } = useAuth();
   const userId = useAuthStore((s) => s.userId);
+  const fullNameStore = useAuthStore((s) => s.fullName);
   const selectedWorkspaceId = useWorkspaceStore((s) => s.selectedWorkspaceId);
   const addToast = useToastStore((s) => s.addToast);
   const [fullName, setFullName] = useState("");
   const [role, setRole] = useState("");
   const [loading, setLoading] = useState(false);
-  const [saved, setSaved] = useState(false);
+
+  // derive initials for avatar
+  const initials = (fullNameStore || email || "?")
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   useEffect(() => {
     if (!userId) return;
@@ -38,18 +50,17 @@ export function ProfilePage() {
   useEffect(() => {
     if (!userId || !selectedWorkspaceId) return;
     api.get(`/api/v1/workspaces/${selectedWorkspaceId}/members`).then((r) => {
-      const me = (r.data as any[]).find((m: any) => m.user_id === userId);
+      const me = (r.data as { user_id: string; role: string }[]).find((m) => m.user_id === userId);
       if (me) setRole(me.role);
     }).catch(() => setRole("member"));
   }, [userId, selectedWorkspaceId]);
 
   const handleSave = async () => {
     setLoading(true);
-    setSaved(false);
     try {
       const r = await api.patch("/api/v1/users/me", { full_name: fullName });
       setUser(r.data.id, r.data.email, r.data.full_name);
-      setSaved(true);
+      addToast("Profile updated", "success");
     } catch {
       addToast("Failed to update profile", "error");
     } finally {
@@ -58,13 +69,28 @@ export function ProfilePage() {
   };
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Profile</h1>
+    <div className="max-w-2xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">Profile</h1>
+        <p className="text-sm text-muted-foreground mt-1">Manage your personal information and session settings.</p>
+      </div>
+
+      {/* ── Avatar + Account ── */}
       <Card>
-        <CardHeader>
-          <CardTitle>Account</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
+        <CardHeader><CardTitle className="flex items-center gap-2"><UserCircle2 className="h-4 w-4" /> Account</CardTitle></CardHeader>
+        <CardContent className="space-y-5">
+          {/* Avatar */}
+          <div className="flex items-center gap-4">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-violet-600 text-2xl font-bold text-primary-foreground shadow-md select-none">
+              {initials}
+            </div>
+            <div>
+              <p className="text-sm font-medium">{fullNameStore || "—"}</p>
+              <p className="text-xs text-muted-foreground">{email}</p>
+              <p className="mt-1 text-[11px] text-muted-foreground capitalize bg-muted rounded-full px-2 py-0.5 inline-block">{role || "member"}</p>
+            </div>
+          </div>
+
           <div>
             <label className="mb-1 block text-sm font-medium">Email</label>
             <Input value={email ?? ""} disabled />
@@ -74,50 +100,20 @@ export function ProfilePage() {
             <label className="mb-1 block text-sm font-medium">Full name</label>
             <Input value={fullName} onChange={(e) => setFullName(e.target.value)} />
           </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium">Role</label>
-            <Input value={role || "—"} disabled className="capitalize" />
-            <p className="mt-1 text-xs text-muted-foreground">Role in current workspace</p>
-          </div>
-          {saved && <p className="text-sm text-green-600">Profile updated.</p>}
           <Button onClick={handleSave} disabled={loading}>
-            {loading ? <Spinner /> : "Save"}
+            {loading ? <Spinner /> : "Save changes"}
           </Button>
         </CardContent>
       </Card>
 
+      {/* ── Auto-logout ── */}
       <Card>
-        <CardHeader>
-          <CardTitle>Theme</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex gap-3">
-            <ThemeSelector />
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Timer className="h-4 w-4" /> Auto Logout</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <SessionSettings />
-        </CardContent>
+        <CardHeader><CardTitle className="flex items-center gap-2"><Timer className="h-4 w-4" /> Auto Logout</CardTitle></CardHeader>
+        <CardContent className="space-y-4"><SessionSettings /></CardContent>
       </Card>
     </div>
   );
 }
-
-const DURATIONS = [
-  { label: "30 min", value: 30 },
-  { label: "45 min", value: 45 },
-  { label: "1 hour", value: 60 },
-  { label: "2 hours", value: 120 },
-  { label: "4 hours", value: 240 },
-  { label: "8 hours", value: 480 },
-  { label: "1 day", value: 1440 },
-];
 
 function SessionSettings() {
   const autoLogout = useSessionStore((s) => s.autoLogout);
@@ -161,39 +157,5 @@ function SessionSettings() {
         </div>
       )}
     </>
-  );
-}
-
-function ThemeSelector() {
-  const theme = useThemeStore((s) => s.theme);
-  const setTheme = useThemeStore((s) => s.setTheme);
-
-  return (
-    <div className="flex gap-3">
-      {themes.map(({ key, label, icon: Icon }) => {
-        const active = theme === key;
-        return (
-          <button
-            key={key}
-            onClick={() => setTheme(key)}
-            className={`relative flex flex-1 flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all duration-200 ${
-              active
-                ? "border-primary bg-primary/10 shadow-sm ring-1 ring-primary/30"
-                : "border-border hover:border-primary/50 hover:bg-muted/50"
-            }`}
-          >
-            {active && (
-              <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
-                ✓
-              </span>
-            )}
-            <Icon className={`h-6 w-6 ${active ? "text-primary" : "text-muted-foreground"}`} />
-            <span className={`text-sm font-medium ${active ? "text-primary" : "text-muted-foreground"}`}>
-              {label}
-            </span>
-          </button>
-        );
-      })}
-    </div>
   );
 }

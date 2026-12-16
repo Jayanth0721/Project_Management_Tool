@@ -1,61 +1,132 @@
-# Tolab
+# Bloomcraft
 
-A project + documentation management platform. Think **Jira**'s issue tracking and **Confluence**'s pages, fused into one tool.
+An all-in-one workspace for teams — manage projects, track issues, automate workflows, and document knowledge. Everything your team needs, in one place.
 
-> Status: **vertical-slice MVP**. Phases 1 and 2 (auth + workspaces + members) are fully implemented end-to-end. Phases 3–6 are scaffolded with stable route shapes and stub handlers so subsequent phases fit cleanly into the same skeleton.
+> **Status: Feature-complete MVP.** All six planned phases are implemented end-to-end, plus an Automation engine, Issue Hierarchy, Custom Fields, WIP Limits, Swimlanes, Epics Roadmap, Page Templates, and @Mention notifications beyond the original scope.
+
+---
+
+## What's Inside
+
+### 🗂️ Project Management (Bloomcraft-style)
+| Feature | Details |
+|---|---|
+| **Projects & Issues** | Auto-numbered keys (PROJ-1), priority, assignee, story points, due dates, labels |
+| **Kanban Board** | Drag-and-drop, WIP limits, swimlanes (by assignee / epic / priority), sprint goal editing |
+| **Backlog** | Prioritised list, bulk edit (up to 100 issues), drag-to-reorder |
+| **Sprints** | Future → Active → Completed lifecycle, velocity tracking |
+| **Epics Roadmap** | Timeline of epics grouped by sprint with child-issue progress bars |
+| **Gantt Chart** | Date-bar chart of issues per sprint, overdue issues highlighted |
+| **Issue Hierarchy** | Epic → Story → Task → Sub-task with parent selector |
+| **Issue Linking** | Blocks / Is Blocked By / Relates To / Duplicates |
+| **Custom Fields** | Text, Number, Date, Select, Multi-select, User, URL — per project |
+
+### ⚡ Automation
+| Feature | Details |
+|---|---|
+| **Automation Rules** | No-code rule engine: 3 triggers × 4 actions |
+| **Triggers** | Issue Created, All Sub-tasks Completed, Due Date Approaching |
+| **Actions** | Auto-assign, Close Parent, Notify Assignee, Transition Status |
+| **Scheduler** | Due-date scan runs every 6 hours via asyncio background task |
+| **Audit Log** | Every rule execution logged with status + detail |
+
+### 📚 Spaces & Docs (Bloomcraft-style)
+| Feature | Details |
+|---|---|
+| **Wiki Spaces** | Collapsible hierarchy sidebar, search, recent pages, stats hero |
+| **Page Templates** | 6 built-in templates (Meeting Notes, PRD, Retrospective, Decision Log, Tech Design, Blank) + custom |
+| **Rich Text Editor** | TipTap with formatting toolbar — Bold/Italic/Strike/Code, H1–H3, Lists, Blockquote, Code Block |
+| **Page Versioning** | Every save snapshots — full history panel with inline preview |
+| **Version Restore** | One-click restore creates a new version with the restored body |
+| **@Mentions** | `data-mention-id` attrs parsed on save → in-app notification sent |
+
+### 💬 Collaboration
+- Threaded comments on issues and pages
+- File attachments (upload, download, inline list)
+- In-app notifications with per-event preferences
+- Cross-workspace full-text search (issues + pages)
+
+### 📊 Dashboard & Analytics
+- Issue distribution pie chart, sprint velocity bar chart
+- Recent activity feed, workspace quick stats
+- Live unread notification badge in sidebar
+
+### 🔐 Auth & Admin
+- JWT (access + refresh token) auth with automatic retry
+- Role-based access: Owner / Admin / Member
+- Security: change password, generate API tokens, revoke sessions
+- Appearance: Light/Dark theme, date format, language, default view
+- Workspace: member management, email invitations
+
+---
 
 ## Stack
 
-**Backend** — Python 3.12, FastAPI, SQLAlchemy 2.0, Alembic, Pydantic v2, PostgreSQL, Redis, JWT auth.
-**Frontend** — Vite, React 19, TypeScript, TanStack Router, TanStack Query, Zustand, Tailwind v4, shadcn/ui, TipTap.
-**Infra** — Docker Compose (postgres, redis, backend, frontend), Nginx.
+| Layer | Technologies |
+|---|---|
+| **Backend** | Python 3.12, FastAPI, SQLAlchemy 2.0 (async), Pydantic v2, Alembic, JWT |
+| **Database** | PostgreSQL (production) / SQLite (local dev) |
+| **Cache** | Redis (docker-compose; token/session caching planned) |
+| **Frontend** | Vite, React 19, TypeScript, TanStack Router, Zustand, Tailwind v4 |
+| **Editor** | TipTap (StarterKit + Placeholder) |
+| **Charts** | Recharts |
+| **Infra** | Docker Compose, Nginx |
 
-## Repository layout
+---
+
+## Repository Layout
 
 ```
 nextlab/
-├── README.md
-├── WORKFLOW.md
-├── UPDATES.md
-├── Makefile
-├── docker-compose.yml
-├── .env.example
-├── .gitignore
-├── backend/         FastAPI service
-├── frontend/        Vite + React TS app
-└── infra/           nginx, deployment helpers
+├── README.md           — this file
+├── UPDATES.md          — full running changelog per phase
+├── WORKFLOW.md         — branching, commits, PR, release conventions
+├── reachup.md          — production readiness P0/P1/P2 checklist
+├── bloomcraft-features.md  — active feature backlog
+├── Makefile            — common dev commands
+├── docker-compose.yml  — postgres + redis + backend + frontend + nginx
+├── .env.example        — all environment variables with placeholders
+├── backend/            — FastAPI service
+│   ├── app/
+│   │   ├── api/v1/     — all REST endpoints
+│   │   ├── models/     — SQLAlchemy models
+│   │   ├── services/   — business logic layer
+│   │   └── main.py     — app entry point + lifespan
+│   └── migrations/     — Alembic migrations (Phase 2 tables)
+└── frontend/           — Vite + React TS app
+    └── src/
+        ├── pages/      — route-level components
+        ├── components/ — shared UI components
+        ├── stores/     — Zustand state (auth, workspace, toast)
+        └── lib/        — axios api client
 ```
 
-## Quick start (Docker)
+---
+
+## Quick Start (Docker)
 
 ```bash
 cp .env.example .env
 make up           # build + start postgres, redis, backend, frontend
-make migrate      # apply alembic migrations
-make seed         # create demo workspace + admin user
 ```
 
 Then:
 
-- Frontend: <http://localhost:5173>
-- Backend: <http://localhost:8000>
-- API docs (Swagger): <http://localhost:8000/docs>
+- **Frontend**: <http://localhost:5173>
+- **Backend**: <http://localhost:8000>
+- **API Docs (Swagger)**: <http://localhost:8000/docs>
 
-Demo credentials after `make seed`:
+---
 
-- Email: `admin@tolab.dev`
-- Password: `tolab-admin`
-
-## Local dev (without Docker)
+## Local Dev (Without Docker)
 
 ```bash
 # Backend
 cd backend
 python -m venv .venv
-.venv\Scripts\activate      # Windows
+.venv\Scripts\activate        # Windows
 pip install -e ".[dev]"
-alembic upgrade head
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload  # auto-creates tables + seeds templates on first boot
 
 # Frontend
 cd frontend
@@ -65,10 +136,35 @@ npm run dev
 
 Frontend reads `VITE_API_URL` (defaults to `http://localhost:8000`).
 
+> **Note:** On first backend start, `Base.metadata.create_all` runs automatically and built-in page templates are seeded. No manual `alembic upgrade` needed for local dev.
+
+---
+
+## Key API Routes
+
+```
+POST   /api/v1/auth/register
+POST   /api/v1/auth/login
+GET    /api/v1/workspaces/{id}/projects
+GET    /api/v1/projects/{key}/issues
+POST   /api/v1/projects/{key}/automation/rules
+GET    /api/v1/projects/{key}/roadmap
+GET    /api/v1/workspaces/{id}/page-templates
+POST   /api/v1/spaces/{id}/pages/{id}/versions/{n}/restore
+GET    /api/v1/search?q=<query>
+GET    /docs                        ← full interactive Swagger UI
+```
+
+---
+
 ## Documentation
 
-- [**WORKFLOW.md**](./WORKFLOW.md) — how the team works on Tolab: branching, commits, review, releases, on-call.
-- [**UPDATES.md**](./UPDATES.md) — running changelog of what's been built / what's next / what's deferred.
+- [**UPDATES.md**](./UPDATES.md) — complete phase-by-phase changelog of what's built
+- [**WORKFLOW.md**](./WORKFLOW.md) — team conventions: branching, commits, PR review, releases
+- [**reachup.md**](./reachup.md) — production readiness checklist (P0 blockers → P3 nice-to-haves)
+- [**bloomcraft-features.md**](./bloomcraft-features.md) — active backlog of remaining features
+
+---
 
 ## License
 

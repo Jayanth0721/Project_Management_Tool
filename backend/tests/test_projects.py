@@ -1,4 +1,4 @@
-import pytest
+﻿import pytest
 
 
 async def register(async_client, email: str, full_name: str, password: str) -> dict:
@@ -20,7 +20,7 @@ async def login(async_client, email: str, password: str) -> dict:
 
 @pytest.mark.asyncio
 async def test_create_project(async_client):
-    login_data = await login(async_client, (await register(async_client, "proj-creator@tolab.dev", "Creator", "password123"))["email"], "password123")
+    login_data = await login(async_client, (await register(async_client, "proj-creator@Bloomcraft.dev", "Creator", "password123"))["email"], "password123")
     token = login_data["access_token"]
 
     ws_resp = await async_client.post("/api/v1/workspaces", json={
@@ -42,7 +42,7 @@ async def test_create_project(async_client):
 
 @pytest.mark.asyncio
 async def test_list_projects(async_client):
-    login_data = await login(async_client, (await register(async_client, "proj-lister@tolab.dev", "Lister", "password123"))["email"], "password123")
+    login_data = await login(async_client, (await register(async_client, "proj-lister@Bloomcraft.dev", "Lister", "password123"))["email"], "password123")
     token = login_data["access_token"]
 
     ws_resp = await async_client.post("/api/v1/workspaces", json={
@@ -69,7 +69,7 @@ async def test_list_projects(async_client):
 
 @pytest.mark.asyncio
 async def test_create_issue(async_client):
-    login_data = await login(async_client, (await register(async_client, "issue-creator@tolab.dev", "IssueCreator", "password123"))["email"], "password123")
+    login_data = await login(async_client, (await register(async_client, "issue-creator@Bloomcraft.dev", "IssueCreator", "password123"))["email"], "password123")
     token = login_data["access_token"]
 
     ws_resp = await async_client.post("/api/v1/workspaces", json={
@@ -96,7 +96,7 @@ async def test_create_issue(async_client):
 
 @pytest.mark.asyncio
 async def test_unauthorized_project(async_client):
-    login_data_a = await login(async_client, (await register(async_client, "proj-user-a@tolab.dev", "UserA", "password123"))["email"], "password123")
+    login_data_a = await login(async_client, (await register(async_client, "proj-user-a@Bloomcraft.dev", "UserA", "password123"))["email"], "password123")
     token_a = login_data_a["access_token"]
 
     ws_resp = await async_client.post("/api/v1/workspaces", json={
@@ -111,7 +111,7 @@ async def test_unauthorized_project(async_client):
     }, headers={"Authorization": f"Bearer {token_a}"})
     proj = proj_resp.json()
 
-    login_data_b = await login(async_client, (await register(async_client, "proj-user-b@tolab.dev", "UserB", "password123"))["email"], "password123")
+    login_data_b = await login(async_client, (await register(async_client, "proj-user-b@Bloomcraft.dev", "UserB", "password123"))["email"], "password123")
     token_b = login_data_b["access_token"]
 
     resp = await async_client.get(f"/api/v1/workspaces/{ws_id}/projects/{proj['key']}", headers={

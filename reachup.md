@@ -1,4 +1,4 @@
-# Tolab — Production Readiness Roadmap
+﻿# Bloomcraft — Production Readiness Roadmap
 
 Current status: **Vertical-slice MVP** → Target: **Production**
 
@@ -19,7 +19,7 @@ Current status: **Vertical-slice MVP** → Target: **Production**
 - [ ] **CI pipeline** — Run frontend tests (`vitest run`), add lint step (`ruff check`), verify migrations
 
 ### Data Integrity
-- [ ] **Gitignore `tolab.db`** — Prevent SQLite dev database from being committed
+- [ ] **Gitignore `Bloomcraft.db`** — Prevent SQLite dev database from being committed
 - [ ] **Pagination on all list endpoints** — Projects, issues, sprints, spaces, pages, comments, activity, notifications, members
 - [ ] **Slug validation on backend** — Validate workspace/space/page slug format (ASCII, max length, no special chars)
 

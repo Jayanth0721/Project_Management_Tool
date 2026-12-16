@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -8,12 +8,11 @@ import { useAuthStore } from "@/stores/authStore";
 import { useSessionStore } from "@/stores/sessionStore";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import { Mail, Lock, LogIn, Zap, Eye, EyeOff, ArrowRight } from "lucide-react";
-import { CoffeeMascot } from "@/components/ui/CoffeeMascot";
 
-const DEMO_EMAIL = "admin@tolab.dev";
-const DEMO_PASSWORD = "tolab-admin";
-const DEMO_WS_NAME = "Tolab HQ";
-const DEMO_WS_SLUG = "tolab-hq";
+const DEMO_EMAIL = "admin@Bloomcraft.dev";
+const DEMO_PASSWORD = "Bloomcraft-admin";
+const DEMO_WS_NAME = "Bloomcraft HQ";
+const DEMO_WS_SLUG = "Bloomcraft-hq";
 
 export function LoginPage() {
   const [email, setEmail] = useState("");
@@ -22,7 +21,6 @@ export function LoginPage() {
   const [skipLoading, setSkipLoading] = useState(false);
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [focusField, setFocusField] = useState<"email" | "password" | null>(null);
   const navigate = useNavigate();
   const { setTokens, setUser } = useAuthStore();
   const recordLogin = useSessionStore((s) => s.recordLogin);
@@ -93,7 +91,7 @@ export function LoginPage() {
         const r = await fetch("/api/v1/auth/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: DEMO_EMAIL, full_name: "Tolab Admin", password: DEMO_PASSWORD }),
+          body: JSON.stringify({ email: DEMO_EMAIL, full_name: "Bloomcraft Admin", password: DEMO_PASSWORD }),
         });
         if (!r.ok) throw new Error("register failed");
         data = await r.json();
@@ -111,94 +109,72 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-screen w-full overflow-hidden bg-[#0a0a1a]">
-      {/* ────────── LEFT: Wall with coffee machine behind ────────── */}
+      {/* ────────── LEFT: Realistic café pantry photo ────────── */}
       <div className="relative hidden flex-1 overflow-hidden lg:block">
-        {/* Wall texture — gray background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#4a4a4a] via-[#3a3a3a] to-[#2a2a2a]" />
-        <div className="absolute inset-0 opacity-[0.06] bg-[radial-gradient(circle_at_20%_30%,#fff_1px,transparent_1px),radial-gradient(circle_at_70%_60%,#fff_1px,transparent_1px)] bg-[length:24px_24px]" />
 
-        {/* Coffee vending machine — centered + slightly low */}
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="translate-y-10">
-            <CoffeeMascot
-              beverage="coffee"
-              focusField={focusField}
-              loading={loading || skipLoading}
-            />
-          </div>
-        </div>
+        {/* ── Full-bleed café pantry photo ── */}
+        <img
+          src="/assets/cafe_pantry.jpg"
+          alt="Café pantry with espresso machine"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+          style={{ filter: "brightness(0.78) saturate(1.1)" }}
+        />
 
-        {/* Hanging framed photo + welcome text side-by-side — top-left */}
-        <div className="absolute left-10 top-10 flex items-start gap-6">
-          {/* ── Photo frame ── */}
-          <div className="flex flex-col items-center">
-            <div className="relative h-10 w-40">
-              <div className="absolute left-2 top-0 h-2 w-2 rounded-full bg-gray-400 shadow-md" />
-              <div className="absolute right-2 top-0 h-2 w-2 rounded-full bg-gray-400 shadow-md" />
-              <svg className="absolute inset-0 h-full w-full" viewBox="0 0 160 40" preserveAspectRatio="none">
-                <polyline points="6,2 80,38 154,2" fill="none" stroke="#9ca3af" strokeWidth="1" />
-              </svg>
-            </div>
-            <div className="-mt-1 h-40 w-36 rounded-md border-4 border-[#9ca3af] bg-[#d1d5db] p-1 shadow-2xl">
-              <img
-                src="/assets/coffee.jpg"
-                alt="A warm cup of coffee"
-                className="h-full w-full rounded-sm object-cover"
-              />
-            </div>
-          </div>
-          {/* ── Welcome text ── */}
-          <div className="mt-12">
-            <h2 className="text-3xl font-extrabold tracking-tight text-white mb-3 drop-shadow-lg whitespace-nowrap">
-              Welcome to <span className="bg-gradient-to-r from-[#9ca3af] to-[#d1d5db] bg-clip-text text-transparent">Tolab</span>
-            </h2>
-            <p className="text-sm text-gray-300/80 leading-relaxed drop-shadow mb-4">
-              Your all-in-one workspace for projects, documentation, and seamless team collaboration.
-            </p>
-            {/* Feature tabs */}
-            <div className="flex flex-wrap gap-2">
-              {[
-                { label: "Projects", to: "/app/projects" },
-                { label: "Kanban", to: "/app/projects" },
-                { label: "Docs", to: "/app/spaces" },
-                { label: "Sprints", to: "/app/projects" },
-                { label: "Search", to: "/app/search" },
-              ].map(({ label, to }) => (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => navigate({ to })}
-                  className="rounded-full border border-gray-500/40 bg-gray-700/60 px-3 py-1 text-xs font-medium text-gray-300 backdrop-blur transition-colors hover:bg-gray-600/60 hover:text-white"
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
+        {/* ── Gradient overlays for depth + readability ── */}
+        {/* Top: darkens the upper zone where the card sits */}
+        <div
+          className="absolute inset-x-0 top-0 pointer-events-none"
+          style={{ height: "55%", background: "linear-gradient(180deg, rgba(10,8,6,0.72) 0%, rgba(10,8,6,0.30) 70%, transparent 100%)" }}
+        />
+        {/* Bottom: subtle dark footer */}
+        <div
+          className="absolute inset-x-0 bottom-0 pointer-events-none"
+          style={{ height: "20%", background: "linear-gradient(0deg, rgba(10,8,6,0.55) 0%, transparent 100%)" }}
+        />
+        {/* Left edge vignette */}
+        <div
+          className="absolute inset-y-0 left-0 pointer-events-none"
+          style={{ width: "30%", background: "linear-gradient(90deg, rgba(10,8,6,0.45) 0%, transparent 100%)" }}
+        />
+        {/* Right edge fade into form panel */}
+        <div
+          className="absolute inset-y-0 right-0 pointer-events-none"
+          style={{ width: "18%", background: "linear-gradient(270deg, rgba(10,10,26,0.9) 0%, transparent 100%)" }}
+        />
+
+
+        {/* ── Bottom tagline ── */}
+        <div className="absolute bottom-6 left-0 right-0 z-10 flex justify-center pointer-events-none">
+          <p
+            className="text-[11px] font-medium tracking-widest uppercase"
+            style={{ color: "rgba(229,201,122,0.55)", textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}
+          >
+            ☕ Your daily workspace, freshly brewed
+          </p>
         </div>
       </div>
 
       {/* ────────── RIGHT: Form Panel ────────── */}
-      <div className="relative flex w-full items-center justify-center bg-[#0a0a1a] p-6 lg:w-[480px] lg:p-12">
-        {/* Subtle accent glow on the right edge */}
-        <div className="absolute right-0 top-0 h-1/2 w-px bg-gradient-to-b from-transparent via-blue-500/40 to-transparent" />
-        <div className="absolute right-0 bottom-0 h-1/2 w-px bg-gradient-to-t from-transparent via-violet-500/40 to-transparent" />
+      <div className="relative flex w-full items-center justify-center bg-[#0d0905] p-6 lg:w-[480px] lg:p-12">
+        {/* Warm amber accent edge */}
+        <div className="absolute right-0 top-0 h-1/2 w-px bg-gradient-to-b from-transparent via-amber-500/40 to-transparent" />
+        <div className="absolute right-0 bottom-0 h-1/2 w-px bg-gradient-to-t from-transparent via-orange-500/35 to-transparent" />
 
         <div className="w-full max-w-sm animate-fade-in">
           {/* Header */}
           <div className="mb-10">
             <div className="mb-6 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-600/30">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 shadow-lg shadow-amber-600/30">
                 <span className="text-lg font-bold text-white">T</span>
               </div>
               <div>
-                <h2 className="text-lg font-bold text-white">Tolab</h2>
+                <h2 className="text-lg font-bold text-white">Bloomcraft</h2>
                 <p className="text-xs text-gray-400">Sign in to continue</p>
               </div>
             </div>
 
             <h1 className="text-3xl font-bold tracking-tight text-white">
-              Hello, <span className="bg-gradient-to-r from-blue-400 to-violet-400 bg-clip-text text-transparent">welcome back</span>
+              Hello, <span className="bg-gradient-to-r from-amber-300 to-orange-400 bg-clip-text text-transparent">welcome back</span>
             </h1>
             <p className="mt-2 text-sm text-gray-400">Enter your credentials to access your workspace.</p>
           </div>
@@ -215,7 +191,7 @@ export function LoginPage() {
           <form onSubmit={handleSubmit} autoComplete="off" className="space-y-5">
             {/* Floating-label Email */}
             <div className="group">
-              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-gray-400 transition-colors group-focus-within:text-blue-400">
+              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-gray-400 transition-colors group-focus-within:text-amber-400">
                 <Mail className="h-3 w-3" /> Email
               </label>
               <Input
@@ -223,24 +199,24 @@ export function LoginPage() {
                 autoComplete="new-email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                onFocus={() => setFocusField("email")}
-                onBlur={() => setFocusField(null)}
+                onFocus={() => setInputFocus("email")}
+                onBlur={() => setInputFocus(null)}
                 placeholder="you@example.com"
                 required
-                className="h-12 rounded-xl border-white/10 bg-white/[0.03] text-white placeholder:text-gray-600 transition-all focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/20"
+                className="h-12 rounded-xl border-white/10 bg-white/[0.03] text-white placeholder:text-gray-600 transition-all focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20"
               />
             </div>
 
             {/* Floating-label Password */}
             <div className="group">
               <div className="mb-1.5 flex items-center justify-between">
-                <label className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-gray-400 transition-colors group-focus-within:text-blue-400">
+                <label className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-gray-400 transition-colors group-focus-within:text-amber-400">
                   <Lock className="h-3 w-3" /> Password
                 </label>
                 <button
                   type="button"
                   onClick={() => navigate({ to: "/forgot-password" })}
-                  className="text-xs font-medium text-blue-400 transition-colors hover:text-blue-300"
+                  className="text-xs font-medium text-amber-400 transition-colors hover:text-amber-300"
                 >
                   Forgot?
                 </button>
@@ -251,11 +227,11 @@ export function LoginPage() {
                   autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  onFocus={() => setFocusField("password")}
-                  onBlur={() => setFocusField(null)}
+                  onFocus={() => setInputFocus("password")}
+                  onBlur={() => setInputFocus(null)}
                   placeholder="Enter your password"
                   required
-                  className="h-12 rounded-xl border-white/10 bg-white/[0.03] pr-12 text-white placeholder:text-gray-600 transition-all focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/20"
+                  className="h-12 rounded-xl border-white/10 bg-white/[0.03] pr-12 text-white placeholder:text-gray-600 transition-all focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20"
                 />
                 <button
                   type="button"
@@ -269,7 +245,7 @@ export function LoginPage() {
 
             <Button
               type="submit"
-              className="group h-12 w-full rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-600/30 transition-all hover:shadow-blue-600/50 hover:shadow-xl"
+              className="group h-12 w-full rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-lg shadow-amber-600/30 transition-all hover:shadow-amber-600/50 hover:shadow-xl"
               disabled={loading}
             >
               {loading ? <Spinner /> : (
@@ -304,7 +280,7 @@ export function LoginPage() {
             <button
               type="button"
               onClick={() => navigate({ to: "/register" })}
-              className="font-semibold text-blue-400 transition-colors hover:text-blue-300"
+              className="font-semibold text-amber-400 transition-colors hover:text-amber-300"
             >
               Create one →
             </button>

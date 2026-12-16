@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/Card";
@@ -103,7 +103,7 @@ export function InvitePage() {
     if (!selectedWorkspaceId) return;
     try {
       const r = await api.post(`/api/v1/workspaces/${selectedWorkspaceId}/invitations`, {
-        email: `link-invite-${Date.now()}@invite.tolab.dev`,
+        email: `link-invite-${Date.now()}@invite.Bloomcraft.dev`,
         role: "member",
       });
       setLinkToken(r.data?.token ?? "");
@@ -135,7 +135,7 @@ export function InvitePage() {
         summary: teamsMessage,
         sections: [
           {
-            activityTitle: `Join ${selectedWorkspaceName ?? "Tolab"} on Tolab`,
+            activityTitle: `Join ${selectedWorkspaceName ?? "Bloomcraft"} on Bloomcraft`,
             activitySubtitle: teamsMessage,
             facts: [
               { name: "Workspace", value: selectedWorkspaceName ?? "—" },
@@ -286,7 +286,7 @@ export function InvitePage() {
                 <textarea
                   value={teamsMessage}
                   onChange={(e) => setTeamsMessage(e.target.value)}
-                  placeholder={`Join us on ${selectedWorkspaceName ?? "Tolab"}! Click the link to accept.`}
+                  placeholder={`Join us on ${selectedWorkspaceName ?? "Bloomcraft"}! Click the link to accept.`}
                   className="h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:bg-white dark:focus:bg-gray-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>

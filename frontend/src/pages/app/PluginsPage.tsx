@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { useToastStore } from "@/stores/toastStore";
@@ -57,9 +57,9 @@ const PLUGINS: Plugin[] = [
     accent: "from-[#5059C9] to-[#7B83EB]",
     features: [
       "Incoming webhook: post to a channel when an issue is created or transitioned",
-      "Outgoing webhook: create an issue from a Teams message via /tolab command",
+      "Outgoing webhook: create an issue from a Teams message via /Bloomcraft command",
       "Adaptive card acceptance buttons for pending invitations",
-      "Two-way mention sync with Tolab comments",
+      "Two-way mention sync with Bloomcraft comments",
     ],
   },
   {
@@ -71,16 +71,16 @@ const PLUGINS: Plugin[] = [
     icon: Slack,
     accent: "from-[#4A154B] to-[#611f69]",
     features: [
-      "/tolab new <summary> — create issue from Slack",
-      "/tolab link <project-key> — bind a channel to a project",
+      "/Bloomcraft new <summary> — create issue from Slack",
+      "/Bloomcraft link <project-key> — bind a channel to a project",
       "Slack notifications when issues transition, get assigned, or are @-mentioned",
-      "Mirror Tolab comments back into a linked Slack thread",
+      "Mirror Bloomcraft comments back into a linked Slack thread",
     ],
   },
   {
     id: "github",
     name: "GitHub",
-    description: "Link commits, branches, and pull requests to Tolab issues. Auto-resolve issues from a closed PR or commit message.",
+    description: "Link commits, branches, and pull requests to Bloomcraft issues. Auto-resolve issues from a closed PR or commit message.",
     category: "DevOps",
     status: "exploring",
     icon: Github,
@@ -144,7 +144,7 @@ const PLUGINS: Plugin[] = [
     features: [
       "!move <issue-key> <status> from a project channel",
       "Post new issues to a project's Discord channel",
-      "Threaded replies mirror Tolab comments",
+      "Threaded replies mirror Bloomcraft comments",
     ],
   },
   {
@@ -178,7 +178,7 @@ const PLUGINS: Plugin[] = [
   {
     id: "zapier",
     name: "Zapier",
-    description: "Official Tolab app on Zapier — trigger workflows from issue events, or push updates into Tolab.",
+    description: "Official Bloomcraft app on Zapier — trigger workflows from issue events, or push updates into Bloomcraft.",
     category: "Productivity",
     status: "planned",
     icon: Rocket,
@@ -216,7 +216,7 @@ export function PluginsPage() {
           <div>
             <h1 className="text-2xl font-bold tracking-tight">Plugins & Integrations</h1>
             <p className="mt-1 text-sm text-muted-foreground max-w-xl">
-              Connect Tolab with the tools your team already uses. Some integrations are shipping soon —
+              Connect Bloomcraft with the tools your team already uses. Some integrations are shipping soon —
               subscribe to be notified when they land.
             </p>
           </div>
@@ -373,7 +373,7 @@ export function PluginsPage() {
       <div className="rounded-xl border bg-muted/20 p-4 text-center">
         <p className="text-sm text-muted-foreground">
           Don't see an integration you need?{" "}
-          <a href="#" className="font-medium text-primary hover:underline" onClick={(e) => { e.preventDefault(); addToast("Thanks! Sumbit a request at hi@tolab.dev", "success"); }}>
+          <a href="#" className="font-medium text-primary hover:underline" onClick={(e) => { e.preventDefault(); addToast("Thanks! Sumbit a request at hi@Bloomcraft.dev", "success"); }}>
             Request a new plugin
           </a>
         </p>

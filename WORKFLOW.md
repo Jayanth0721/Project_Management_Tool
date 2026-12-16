@@ -1,6 +1,6 @@
-# Tolab workflow
+﻿# Bloomcraft workflow
 
-How we build Tolab — day-to-day conventions for the team.
+How we build Bloomcraft — day-to-day conventions for the team.
 
 ## Branches
 

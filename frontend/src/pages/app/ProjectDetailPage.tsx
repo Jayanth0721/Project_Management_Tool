@@ -8,6 +8,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Spinner } from "@/components/ui/Spinner";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import { useToastStore } from "@/stores/toastStore";
+import { LinkedSpacesTab } from "@/components/crosslink/LinkedSpacesTab";
 
 interface Sprint {
   id: string;
@@ -55,7 +56,7 @@ export function ProjectDetailPage() {
   const [issues, setIssues] = useState<Issue[]>([]);
   const [loadingProject, setLoadingProject] = useState(true);
   const [loadingIssues, setLoadingIssues] = useState(true);
-  const [activeTab, setActiveTab] = useState<"issues" | "board" | "backlog" | "gantt" | "sprints" | "settings">("issues");
+  const [activeTab, setActiveTab] = useState<"issues" | "board" | "backlog" | "gantt" | "roadmap" | "automation" | "sprints" | "spaces" | "settings">("issues");
 
   const [showCreateIssue, setShowCreateIssue] = useState(false);
   const [newSummary, setNewSummary] = useState("");
@@ -221,13 +222,51 @@ export function ProjectDetailPage() {
         <span className="text-xs rounded-full border px-2 py-0.5 text-muted-foreground">{project.type}</span>
       </div>
 
-      <div className="flex gap-1 border-b pb-2">
-        {(["issues","board","backlog","gantt","sprints","settings"] as const).map((tab) => (
-          <button key={tab} onClick={() => setActiveTab(tab)}
-            className={`px-3 py-1 text-sm rounded-t ${activeTab === tab ? "border bg-card font-medium" : "text-muted-foreground hover:text-foreground"}`}>
-            {tab.charAt(0).toUpperCase() + tab.slice(1)}
-          </button>
-        ))}
+      <div className="flex gap-1 border-b pb-2 flex-wrap">
+        {(["issues","board","backlog","gantt","roadmap","automation","sprints","spaces","settings"] as const).map((tab) => {
+          // For full-page views, use Link; for in-page tabs, use button
+          if (tab === "board") return (
+            <Link key={tab} to="/app/projects/$projectKey/board" params={{ projectKey }}
+              className={`px-3 py-1 text-sm rounded-t ${activeTab === tab ? "border bg-card font-medium" : "text-muted-foreground hover:text-foreground"}`}
+              onClick={() => setActiveTab(tab)}>Board</Link>
+          );
+          if (tab === "backlog") return (
+            <Link key={tab} to="/app/projects/$projectKey/backlog" params={{ projectKey }}
+              className={`px-3 py-1 text-sm rounded-t ${activeTab === tab ? "border bg-card font-medium" : "text-muted-foreground hover:text-foreground"}`}
+              onClick={() => setActiveTab(tab)}>Backlog</Link>
+          );
+          if (tab === "gantt") return (
+            <Link key={tab} to="/app/projects/$projectKey/gantt" params={{ projectKey }}
+              className={`px-3 py-1 text-sm rounded-t ${activeTab === tab ? "border bg-card font-medium" : "text-muted-foreground hover:text-foreground"}`}
+              onClick={() => setActiveTab(tab)}>Gantt</Link>
+          );
+          if (tab === "roadmap") return (
+            <Link key={tab} to="/app/projects/$projectKey/roadmap" params={{ projectKey }}
+              className={`px-3 py-1 text-sm rounded-t text-muted-foreground hover:text-foreground`}
+              onClick={() => setActiveTab(tab)}>Roadmap</Link>
+          );
+          if (tab === "automation") return (
+            <Link key={tab} to="/app/projects/$projectKey/automation" params={{ projectKey }}
+              className={`px-3 py-1 text-sm rounded-t text-muted-foreground hover:text-foreground flex items-center gap-1`}
+              onClick={() => setActiveTab(tab)}>
+              ⚡ Automation
+            </Link>
+          );
+          if (tab === "spaces") return (
+            <button key={tab} onClick={() => setActiveTab(tab)}
+              className={`px-3 py-1 text-sm rounded-t flex items-center gap-1 ${
+                activeTab === tab ? "border bg-card font-medium" : "text-muted-foreground hover:text-foreground"
+              }`}>
+              📚 Spaces
+            </button>
+          );
+          return (
+            <button key={tab} onClick={() => setActiveTab(tab)}
+              className={`px-3 py-1 text-sm rounded-t ${activeTab === tab ? "border bg-card font-medium" : "text-muted-foreground hover:text-foreground"}`}>
+              {tab.charAt(0).toUpperCase() + tab.slice(1)}
+            </button>
+          );
+        })}
       </div>
 
       {activeTab === "issues" && (
@@ -354,6 +393,12 @@ export function ProjectDetailPage() {
               <Button onClick={handleCreateSprint} disabled={creatingSprint || !sprintName.trim()} className="w-full bg-red-600 text-white hover:bg-red-700">{creatingSprint ? "Creating..." : "Create Sprint"}</Button>
             </div>
           </Modal>
+        </div>
+      )}
+
+      {activeTab === "spaces" && (
+        <div className="rounded-xl border border-border bg-card/40 p-6">
+          <LinkedSpacesTab projectKey={projectKey} />
         </div>
       )}
 
