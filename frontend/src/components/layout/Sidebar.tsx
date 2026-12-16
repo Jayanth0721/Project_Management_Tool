@@ -192,7 +192,13 @@ export function Sidebar() {
             {settingsOpen && (
               <div className="mt-0.5 space-y-0.5">
                 {settingsLinks.map((link) => (
-                  <SidebarLink key={link.to} indent collapsed={false} {...link} />
+                  <SidebarLink
+                    key={link.to}
+                    indent
+                    collapsed={false}
+                    {...link}
+                    badge={link.label === "Notifications" ? unread : undefined}
+                  />
                 ))}
               </div>
             )}

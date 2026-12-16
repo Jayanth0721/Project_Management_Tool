@@ -82,7 +82,7 @@ interface IssuePageRefsProps {
   issueKey: string;
 }
 
-export function IssuePageRefs({ issueId, issueKey }: IssuePageRefsProps) {
+export function IssuePageRefs({ issueId }: IssuePageRefsProps) {
   const { selectedWorkspaceId } = useWorkspaceStore();
   const addToast = useToastStore((s) => s.addToast);
 

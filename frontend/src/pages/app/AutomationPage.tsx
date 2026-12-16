@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useParams, Link } from "@tanstack/react-router";
 import {
   Zap, Plus, ChevronRight, Trash2, Power, PowerOff,
-  CheckCircle2, XCircle, SkipForward, Clock, Pencil, ChevronDown, ChevronUp,
+  CheckCircle2, XCircle, SkipForward, Clock, ChevronDown, ChevronUp,
 } from "lucide-react";
 import api from "@/lib/api";
 import { Button } from "@/components/ui/Button";

@@ -2,8 +2,8 @@ import { useEffect, useState, useCallback } from "react";
 import { Link, useParams, useNavigate } from "@tanstack/react-router";
 import {
   ChevronRight, ChevronDown, FilePlus, FileText, Search,
-  Folder, FolderOpen, Plus, MoreHorizontal, Trash2, Edit3,
-  BookOpen, Zap, LayoutTemplate,
+  Folder, FolderOpen, Plus,
+  BookOpen, LayoutTemplate,
 } from "lucide-react";
 import api from "@/lib/api";
 import { Button } from "@/components/ui/Button";
