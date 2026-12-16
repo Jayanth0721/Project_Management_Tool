@@ -6,7 +6,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ChevronRight, Target, AlertTriangle, Settings2, Layers, Users, Tag, Pencil, Check, X } from "lucide-react";
+import { ChevronRight, Target, AlertTriangle, Layers, Users, Pencil, Check, X } from "lucide-react";
 import api from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -93,7 +93,7 @@ function SortableCard({ issue, memberMap }: { issue: Issue; memberMap: Record<st
       {issue.assignee_id && memberMap[issue.assignee_id] && (
         <div className="mt-2 flex items-center gap-1">
           <div className="h-5 w-5 rounded-full bg-primary/20 text-primary flex items-center justify-center text-[10px] font-bold">
-            {memberMap[issue.assignee_id][0]?.toUpperCase()}
+            {memberMap[issue.assignee_id]?.[0]?.toUpperCase()}
           </div>
           <span className="text-[11px] text-muted-foreground truncate">{memberMap[issue.assignee_id]}</span>
         </div>
@@ -154,8 +154,8 @@ export function BoardPage() {
       setMembers(membersRes.data as Member[]);
 
       const boards = boardRes.data as Board[];
-      if (boards.length > 0) {
-        const b = boards[0];
+      const b = boards[0];
+      if (b) {
         setBoard(b);
         setSwimlane((b.swimlane_by as SwimlaneKey) ?? "none");
       }

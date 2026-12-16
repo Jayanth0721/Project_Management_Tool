@@ -1,9 +1,8 @@
 import { useEffect, useState, useCallback } from "react";
-import { useParams, Link, useNavigate } from "@tanstack/react-router";
+import { useParams, Link } from "@tanstack/react-router";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
-import { RichEditor } from "@/components/editor/RichEditor";
 import { PageIssueRefs } from "@/components/crosslink/IssuePageRefs";
 import {
   ChevronRight, Clock, RotateCcw, Edit3, Check, X,
@@ -13,7 +12,6 @@ import {
 import api from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Modal } from "@/components/ui/Modal";
 import { Spinner } from "@/components/ui/Spinner";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import { useToastStore } from "@/stores/toastStore";
@@ -21,7 +19,6 @@ import { CommentSection } from "@/components/comments/CommentSection";
 import { AttachmentSection } from "@/components/attachments/AttachmentSection";
 
 interface SpaceDetail { id: string; key: string; name: string; icon?: string; }
-interface Member { user_id: string; user_name: string; }
 interface PageVersion { id: string; version: number; body: string; author_id: string; message: string; created_at: string; }
 interface PageData {
   id: string;
@@ -185,11 +182,9 @@ export function PageDetailPage() {
   };
   const { selectedWorkspaceId } = useWorkspaceStore();
   const addToast = useToastStore((s) => s.addToast);
-  const navigate = useNavigate();
 
   const [space, setSpace] = useState<SpaceDetail | null>(null);
   const [page, setPage] = useState<PageData | null>(null);
-  const [members, setMembers] = useState<Member[]>([]);
   const [allPages, setAllPages] = useState<{ id: string; title: string; parent_page_id: string | null }[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -221,9 +216,8 @@ export function PageDetailPage() {
       const sp = spaceRes.data as SpaceDetail;
       setSpace(sp);
 
-      const [pageRes, membersRes, pagesRes] = await Promise.all([
+      const [pageRes, pagesRes] = await Promise.all([
         api.get(`/api/v1/spaces/${sp.id}/pages/${pageId}`),
-        api.get(`/api/v1/workspaces/${selectedWorkspaceId}/members`),
         api.get(`/api/v1/spaces/${sp.id}/pages`),
       ]);
 
@@ -235,7 +229,6 @@ export function PageDetailPage() {
       };
       setPage(p);
       setEditTitle(p.title);
-      setMembers(membersRes.data as Member[]);
       setAllPages(pagesRes.data as { id: string; title: string; parent_page_id: string | null }[]);
 
       if (editor && p.body) {
