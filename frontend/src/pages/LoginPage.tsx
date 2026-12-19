@@ -199,8 +199,6 @@ export function LoginPage() {
                 autoComplete="new-email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                onFocus={() => setInputFocus("email")}
-                onBlur={() => setInputFocus(null)}
                 placeholder="you@example.com"
                 required
                 className="h-12 rounded-xl border-white/10 bg-white/[0.03] text-white placeholder:text-gray-600 transition-all focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20"
@@ -227,8 +225,6 @@ export function LoginPage() {
                   autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  onFocus={() => setInputFocus("password")}
-                  onBlur={() => setInputFocus(null)}
                   placeholder="Enter your password"
                   required
                   className="h-12 rounded-xl border-white/10 bg-white/[0.03] pr-12 text-white placeholder:text-gray-600 transition-all focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20"

@@ -85,6 +85,8 @@ export function EpicsRoadmapPage() {
 
   if (loading) return <div className="flex justify-center py-24"><Spinner /></div>;
 
+  const backlogEpics = epicsBySprint["__backlog__"] ?? [];
+
   return (
     <div className="space-y-6 pb-10">
       {/* Header */}
@@ -211,14 +213,14 @@ export function EpicsRoadmapPage() {
           })}
 
           {/* Backlog (no sprint) */}
-          {(epicsBySprint["__backlog__"] ?? []).length > 0 && (
+          {backlogEpics.length > 0 && (
             <div className="rounded-xl border border-dashed border-border/50 bg-card/30 overflow-hidden">
               <div className="px-5 py-3.5 border-b border-dashed border-border/50 flex items-center gap-2">
                 <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Backlog</span>
-                <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">{epicsBySprint["__backlog__"].length}</span>
+                <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">{backlogEpics.length}</span>
               </div>
               <div className="divide-y divide-border/30">
-                {epicsBySprint["__backlog__"].map((epic) => (
+                {backlogEpics.map((epic) => (
                   <div key={epic.id} className="flex items-center gap-3 px-5 py-3 hover:bg-muted/10 transition-colors">
                     <span className="text-xs font-mono text-muted-foreground">{epic.key}</span>
                     <Link

@@ -116,7 +116,11 @@ function ProjectRow({ project, issueCount }: { project: { id: string; key: strin
 
 // ── Activity item ────────────────────────────────────────────────────────────
 function ActivityRow({ item }: { item: { id: string; verb: string; target_type: string; target_id: string; created_at: string } }) {
-  const cfg = VERB_CONFIG[item.verb.toLowerCase()] ?? VERB_CONFIG.updated;
+  const cfg = VERB_CONFIG[item.verb.toLowerCase()] ?? {
+    color: "text-blue-500",
+    icon: Activity,
+    label: "Updated",
+  };
   const VerbIcon = cfg.icon;
 
   return (
@@ -272,7 +276,7 @@ export function DashboardPage() {
                       paddingAngle={3}
                       dataKey="value"
                     >
-                      {statusData.map((entry, i) => (
+                      {statusData.map((_, i) => (
                         <Cell key={i} fill={STATUS_PALETTE[i % STATUS_PALETTE.length]} strokeWidth={0} />
                       ))}
                     </Pie>
