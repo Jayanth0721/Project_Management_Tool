@@ -38,10 +38,23 @@ impl AuthResponse {
     }
 }
 
-#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct AuthState {
     pub tokens: Option<TokenPair>,
     pub user: Option<User>,
+    pub is_loading: bool,
+    pub warning: Option<String>,
+}
+
+impl Default for AuthState {
+    fn default() -> Self {
+        Self {
+            tokens: None,
+            user: None,
+            is_loading: false,
+            warning: None,
+        }
+    }
 }
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
@@ -77,6 +90,42 @@ impl Default for SessionPreferences {
             auto_logout_minutes: 30,
             login_time_unix_ms: None,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{AuthResponse, SessionPreferences};
+
+    #[test]
+    fn authentication_response_maps_to_shared_user_and_tokens() {
+        let response: AuthResponse = serde_json::from_str(
+            r#"{
+                "access_token":"access",
+                "refresh_token":"refresh",
+                "user_id":"user-1",
+                "email":"person@example.com",
+                "full_name":"Example Person"
+            }"#,
+        )
+        .expect("auth response should match the existing API contract");
+
+        let (tokens, user) = response.into_parts();
+
+        assert_eq!(tokens.access_token, "access");
+        assert_eq!(tokens.refresh_token, "refresh");
+        assert_eq!(user.id, "user-1");
+        assert_eq!(user.email, "person@example.com");
+        assert_eq!(user.full_name, "Example Person");
+    }
+
+    #[test]
+    fn session_preferences_keep_existing_default_timeout() {
+        let preferences = SessionPreferences::default();
+
+        assert!(!preferences.auto_logout);
+        assert_eq!(preferences.auto_logout_minutes, 30);
+        assert_eq!(preferences.login_time_unix_ms, None);
     }
 }
 
