@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
     branches: [main]
 
@@ -48,3 +47,16 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npx vite build
+
+  rust-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust-frontend
+      - run: cargo test --workspace --manifest-path rust-frontend/Cargo.toml
+      - run: cargo check --workspace --manifest-path rust-frontend/Cargo.toml --target wasm32-unknown-unknown
