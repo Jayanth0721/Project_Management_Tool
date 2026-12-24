@@ -754,7 +754,7 @@ export function LandingPage() {
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8" style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
             <p className="text-xs" style={{ color: "rgba(255,255,255,0.15)" }}>
-              © {new Date().getFullYear()} Bloomcraft, Inc. · All rights reserved
+              © {new Date().getFullYear()} Bloomcraft, Inc. · Source code licensed under Apache-2.0
             </p>
             <p className="text-xs flex items-center gap-1" style={{ color: "rgba(255,255,255,0.1)" }}>
               Made with <span style={{ color: "#a78bfa" }}>✦</span> for growing teams
