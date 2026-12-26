@@ -16,6 +16,7 @@ storage/
 *.pyc
 .pytest_cache/
 .ruff_cache/
+backend/*.db
 .DS_Store
 Thumbs.db
 
@@ -27,6 +28,3 @@ Thumbs.db
 
 # Docker
 .docker/
-
-# Alembic
-backend/migrations/versions/

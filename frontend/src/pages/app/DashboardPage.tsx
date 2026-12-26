@@ -27,7 +27,8 @@ function timeAgo(iso: string) {
   return `${Math.floor(h / 24)}d ago`;
 }
 
-const VERB_CONFIG: Record<string, { color: string; icon: React.ComponentType<{className?: string}>; label: string }> = {
+type VerbConfig = { color: string; icon: React.ComponentType<{className?: string}>; label: string };
+const VERB_CONFIG: Record<string, VerbConfig> & { updated: VerbConfig } = {
   created:   { color: "text-emerald-500", icon: Sparkles,     label: "Created"   },
   updated:   { color: "text-blue-500",    icon: Activity,     label: "Updated"   },
   closed:    { color: "text-violet-500",  icon: CheckCircle2, label: "Closed"    },

@@ -82,6 +82,7 @@ export function EpicsRoadmapPage() {
     }
     return map;
   }, [epics, sprints]);
+  const backlogEpics = epicsBySprint["__backlog__"] ?? [];
 
   if (loading) return <div className="flex justify-center py-24"><Spinner /></div>;
 

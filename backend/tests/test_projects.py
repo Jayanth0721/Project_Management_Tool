@@ -68,6 +68,51 @@ async def test_list_projects(async_client):
 
 
 @pytest.mark.asyncio
+async def test_project_crud_workflow(async_client):
+    login_data = await login(async_client, (await register(
+        async_client, "project-crud@Bloomcraft.dev", "Project CRUD", "password123"
+    ))["email"], "password123")
+    headers = {"Authorization": f"Bearer {login_data['access_token']}"}
+
+    workspace_resp = await async_client.post("/api/v1/workspaces", json={
+        "name": "Project CRUD Workspace",
+        "slug": "project-crud-workspace",
+    }, headers=headers)
+    assert workspace_resp.status_code == 201
+    workspace_id = workspace_resp.json()["id"]
+
+    create_resp = await async_client.post(
+        f"/api/v1/workspaces/{workspace_id}/projects",
+        json={"key": "CRUD", "name": "Project Before"},
+        headers=headers,
+    )
+    assert create_resp.status_code == 201
+
+    read_resp = await async_client.get(
+        f"/api/v1/workspaces/{workspace_id}/projects/CRUD", headers=headers
+    )
+    assert read_resp.status_code == 200
+    assert read_resp.json()["name"] == "Project Before"
+
+    update_resp = await async_client.patch(
+        f"/api/v1/workspaces/{workspace_id}/projects/CRUD",
+        json={"name": "Project After"},
+        headers=headers,
+    )
+    assert update_resp.status_code == 200
+    assert update_resp.json()["name"] == "Project After"
+
+    delete_resp = await async_client.delete(
+        f"/api/v1/workspaces/{workspace_id}/projects/CRUD", headers=headers
+    )
+    assert delete_resp.status_code == 204
+    read_deleted_resp = await async_client.get(
+        f"/api/v1/workspaces/{workspace_id}/projects/CRUD", headers=headers
+    )
+    assert read_deleted_resp.status_code == 404
+
+
+@pytest.mark.asyncio
 async def test_create_issue(async_client):
     login_data = await login(async_client, (await register(async_client, "issue-creator@Bloomcraft.dev", "IssueCreator", "password123"))["email"], "password123")
     token = login_data["access_token"]

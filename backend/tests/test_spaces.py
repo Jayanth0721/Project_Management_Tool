@@ -73,6 +73,51 @@ async def test_get_spaces(async_client):
 
 
 @pytest.mark.asyncio
+async def test_space_crud_workflow(async_client):
+    login_data = await login(async_client, (await register(
+        async_client, "space-crud@Bloomcraft.dev", "Space CRUD", "password123"
+    ))["email"], "password123")
+    headers = {"Authorization": f"Bearer {login_data['access_token']}"}
+
+    workspace_resp = await async_client.post("/api/v1/workspaces", json={
+        "name": "Space CRUD Workspace",
+        "slug": "space-crud-workspace",
+    }, headers=headers)
+    assert workspace_resp.status_code == 201
+    workspace_id = workspace_resp.json()["id"]
+
+    create_resp = await async_client.post(
+        f"/api/v1/workspaces/{workspace_id}/spaces",
+        json={"key": "crud", "name": "Space Before"},
+        headers=headers,
+    )
+    assert create_resp.status_code == 201
+
+    read_resp = await async_client.get(
+        f"/api/v1/workspaces/{workspace_id}/spaces/crud", headers=headers
+    )
+    assert read_resp.status_code == 200
+    assert read_resp.json()["name"] == "Space Before"
+
+    update_resp = await async_client.patch(
+        f"/api/v1/workspaces/{workspace_id}/spaces/crud",
+        json={"name": "Space After"},
+        headers=headers,
+    )
+    assert update_resp.status_code == 200
+    assert update_resp.json()["name"] == "Space After"
+
+    delete_resp = await async_client.delete(
+        f"/api/v1/workspaces/{workspace_id}/spaces/crud", headers=headers
+    )
+    assert delete_resp.status_code == 204
+    read_deleted_resp = await async_client.get(
+        f"/api/v1/workspaces/{workspace_id}/spaces/crud", headers=headers
+    )
+    assert read_deleted_resp.status_code == 404
+
+
+@pytest.mark.asyncio
 async def test_unauthorized_space_access(async_client):
     # User A creates workspace and space
     login_data_a = await login(async_client, (await register(async_client, "user-a@Bloomcraft.dev", "UserA", "password123"))["email"], "password123")

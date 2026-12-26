@@ -126,7 +126,8 @@ cd backend
 python -m venv .venv
 .venv\Scripts\activate        # Windows
 pip install -e ".[dev]"
-uvicorn app.main:app --reload  # auto-creates tables + seeds templates on first boot
+alembic upgrade head            # apply schema migrations before starting the API
+uvicorn app.main:app --reload   # seeds built-in templates on startup
 
 # Frontend
 cd frontend
@@ -136,7 +137,7 @@ npm run dev
 
 Frontend reads `VITE_API_URL` (defaults to `http://localhost:8000`).
 
-> **Note:** On first backend start, `Base.metadata.create_all` runs automatically and built-in page templates are seeded. No manual `alembic upgrade` needed for local dev.
+> **Note:** PostgreSQL is the default database. Configure its connection with `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` (or set `DATABASE_URL` directly), then run `alembic upgrade head` before starting the backend. SQLite can be selected explicitly with `DATABASE_URL=sqlite+aiosqlite:///./Bloomcraft.db`.
 
 ---
 
