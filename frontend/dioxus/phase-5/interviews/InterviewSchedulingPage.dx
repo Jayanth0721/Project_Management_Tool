@@ -1,0 +1,200 @@
+use dioxus::prelude::*;
+use dioxus::hooks::use_signal;
+use dioxus::hooks::use_effect;
+
+// API helper
+fn api_post(path: &str, data: String) -> String {
+    format!("POST {} with data: {}", path, data)
+}
+
+fn api_get(path: &str) -> String {
+    format!("GET {}", path)
+}
+
+#[component]
+fn InterviewSchedulingPage() -> Element {
+    // State for interviews
+    let mut interviews = use_signal(|| Vec::new());
+    let mut loading = use_signal(|| true);
+    let mut scheduling = use_signal(|| false);
+
+    // Fetch interviews on mount
+    use_effect(move || {
+        // Simulate API call
+        interviews.set(vec![
+            rsx! {
+                rsx! {
+                    id: "int-1",
+                    candidate_name: "Alice Johnson",
+                    position: "Software Engineer",
+                    hiring_manager: "Bob Smith",
+                    scheduled_date: "2024-01-20 at 10:00 AM",
+                    status: "scheduled",
+                    platform: "Google Meet",
+                },
+                rsx! {
+                    id: "int-2",
+                    candidate_name: "Carlos Rivera",
+                    position: "HR Manager",
+                    hiring_manager: "Sarah Connor",
+                    scheduled_date: "2024-01-22 at 2:00 PM",
+                    status: "pending",
+                    platform: "Zoom",
+                },
+        });
+        loading.set(false);
+    });
+
+    if *loading {
+        rsx! {
+            div {
+                "Loading interview schedule..."
+            }
+        }
+    } else {
+        rsx! {
+            div { class: "p-4 sm:p-6 max-w-2xl mx-auto",
+                h2 { class: "text-2xl font-bold mb-6", "Interview Scheduling" },
+                
+                // Interview Schedule
+                div { class: "mb-6 p-4 bg-white rounded-lg shadow-sm",
+                    h3 { class: "text-lg font-medium mb-4", "Upcoming Interviews" },
+                    if interviews().is_empty() {
+                        p { class: "text-gray-500", "No interviews scheduled. Schedule your first interview above." }
+                    } else {
+                        div { class: "overflow-x-auto",
+                            table { class: "w-full border-collapse border border-gray-200 rounded-lg overflow-hidden",
+                                thead {
+                                    tr { class: "border-b border-gray-300 bg-gray-50",
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Candidate" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Position" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Hiring Manager" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Date & Time" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Platform" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Status" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Actions" }
+                                    }
+                                }
+                                tbody {
+                                    {interviews().iter().map(|interview| {
+                                        rsx! {
+                                            tr { class: "hover:bg-gray-50",
+                                                td { class: "p-3 text-sm font-medium text-gray-700", "{interview.candidate_name}" }
+                                                td { class: "p-3 text-sm text-gray-500", "{interview.position}" }
+                                                td { class: "p-3 text-sm text-gray-500", "{interview.hiring_manager}" }
+                                                td { class: "p-3 text-sm text-gray-500", "{interview.scheduled_date}" }
+                                                td { class: "p-3 text-sm text-gray-500", "{interview.platform}" }
+                                                td { class: "p-3 text-sm text-gray-500",
+                                                    span { class: "badge badge-{status-badge(interview.status)}", "{interview.status}" }
+                                                }
+                                                td { class: "p-3",
+                                                    div {
+                                                        button {
+                                                            class: "text-primary hover:text-primary/90 text-sm font-medium mr-1",
+                                                            onclick: move |_| {
+                                                                println!("Reschedule interview: {:?}", interview.id);
+                                                            }
+                                                            "Reschedule"
+                                                        }
+                                                        button {
+                                                            class: "text-gray-600 hover:text-gray-800 text-sm font-medium ml-1",
+                                                            onclick: move |_| {
+                                                                println!("Cancel interview: {:?}", interview.id);
+                                                            }
+                                                            "Cancel"
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }).collect::<Vec<_>>()}
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                // Schedule New Interview Form
+                div { class: "mb-6 p-4 bg-white rounded-lg shadow-sm",
+                    h3 { class: "text-lg font-medium mb-4", "Schedule New Interview" },
+                    form {
+                        onsubmit: move |e| {
+                            e.prevent_default();
+                            scheduling.set(true);
+                            // Handle interview scheduling
+                            println!("Interview scheduled");
+                            scheduling.set(false);
+                        },
+                        div { class: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Candidate Name" }
+                                input {
+                                    class: "border rounded p-2 w-full",
+                                    placeholder: "Full name",
+                                }
+                            }
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Position" }
+                                input {
+                                    class: "border rounded p-2 w-full",
+                                    placeholder: "e.g., Software Engineer",
+                                }
+                            }
+                        }
+                        div { class: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Hiring Manager" }
+                                input {
+                                    class: "border rounded p-2 w-full",
+                                    placeholder: "e.g., Bob Smith",
+                                }
+                            }
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Date & Time" }
+                                input {
+                                    r#type: "datetime-local",
+                                    class: "border rounded p-2 w-full",
+                                }
+                            }
+                        }
+                        div { class: "grid grid-cols-2 gap-2",
+                            rsx! {
+                                {["Google Meet", "Zoom", "Microsoft Teams", "Phone Call"].iter().map(|platform| {
+                                    rsx! {
+                                        div {
+                                            input {
+                                                r#type: "radio",
+                                                class: "border rounded w-4 h-4 mr-2",
+                                                name: "platform",
+                                                value: platform,
+                                            }
+                                            label { class: "text-sm text-gray-700", "{platform}" }
+                                        }
+                                    }
+                                })
+                            }
+                        }
+                        div { class: "mt-4",
+                            button {
+                                class: "w-full py-2 px-4 bg-primary text-white rounded hover:bg-primary/90 transition-colors disabled:opacity-50",
+                                disabled: *scheduling,
+                                r#type: "submit",
+                                { if *scheduling { "Scheduling..." } else { "Schedule Interview" } }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn status-badge(status: &str) -> &'static str {
+    match status {
+        "scheduled" => "primary",
+        "pending" => "warning",
+        "completed" => "success",
+        "cancelled" => "secondary",
+        _ => "secondary",
+    }
+}

@@ -79,7 +79,6 @@ const REL_COLORS: Record<string, string> = {
 
 interface IssuePageRefsProps {
   issueId: string;
-  issueKey: string;
 }
 
 export function IssuePageRefs({ issueId }: IssuePageRefsProps) {

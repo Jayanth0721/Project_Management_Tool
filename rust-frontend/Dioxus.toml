@@ -1,0 +1,10 @@
+[application]
+name = "Bloomcraft"
+default_platform = "web"
+
+[web.app]
+title = "Bloomcraft"
+
+[web.watcher]
+watch_path = ["app/src", "app/assets"]
+

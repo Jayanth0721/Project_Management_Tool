@@ -1,0 +1,175 @@
+use dioxus::prelude::*;
+use dioxus::hooks::use_signal;
+use dioxus::hooks::use_effect;
+
+// API helper - in a real app, you'd use a proper HTTP client
+fn api_get(path: &str) -> String {
+    // This would be replaced with actual fetch/reqwest in production
+    format!("API GET: {}", path)
+}
+
+#[component]
+fn EmployeeProfilePage() -> Element {
+    // State for profile data
+    let mut profile = use_signal(|| {
+        None
+    });
+    let mut loading = use_signal(|| true);
+    let mut updating = use_signal(|| false);
+    let mut error = use_signal(|| None as Option<String>);
+
+    // Fetch profile on mount
+    use_effect(move || {
+        // In Dioxus, we'd use an HTTP client here
+        // For now, simulating the API call
+        profile.set(Some(rsx! {
+            employee_id: "EMP-001",
+            department: "Engineering",
+            designation: "Software Developer",
+            date_of_joining: "2023-01-15",
+            date_of_birth: None,
+            blood_group: None,
+            marital_status: None,
+            nationality: "Indian",
+            permanent_address: "123 Tech Park, Bangalore",
+            current_address: "Hostel, IIT Campus",
+            phone_number: "+91 98765 43210",
+            emergency_contact_name: "Parent Name",
+            emergency_contact_phone: "+91 98765 43209",
+        }));
+        loading.set(false);
+    });
+
+    // Update profile handler
+    let mut handle_update = move |data: String| {
+        updating.set(true);
+        // Simulate API call
+        error.set(None);
+        profile.set(Some(rsx! {
+            ..profile.clone().unwrap(),
+            department: if data.contains("department") { "Updated Dept" } else { profile.clone().unwrap().department },
+        }));
+        updating.set(false);
+        // Show success
+        println!("Profile updated");
+    };
+
+    if *loading {
+        rsx! {
+            div {
+                "Loading employee profile..."
+            }
+        }
+    } else {
+        rsx! {
+            div { class: "p-4 sm:p-6 max-w-2xl mx-auto",
+                h2 { class: "text-2xl font-bold mb-6", "Employee Profile" },
+                
+                div { class: "grid grid-cols-1 sm:grid-cols-2 gap-4",
+                    div {
+                        label { class: "block text-sm font-medium text-gray-700 mb-2", "Employee ID" }
+                        p { class: "pl-2 border border-gray-300 rounded w-full p-2 readOnly", "{profile.as_ref().unwrap().employee_id}" }
+                    }
+                    div {
+                        label { class: "block text-sm font-medium text-gray-700 mb-2", "Department" }
+                        input {
+                            class: "border rounded p-2 w-full",
+                            oninput: move |e| {
+                                let val = e.value();
+                                // Update department in profile
+                            },
+                            placeholder: "Department",
+                        }
+                    }
+                    div {
+                        label { class: "block text-sm font-medium text-gray-700 mb-2", "Designation" }
+                        input {
+                            class: "border rounded p-2 w-full",
+                            placeholder: "Job title",
+                        }
+                    }
+                    div {
+                        label { class: "block text-sm font-medium text-gray-700 mb-2", "Date of Joining" }
+                        input {
+                            class: "border rounded p-2 w-full",
+                            r#type: "date",
+                        }
+                    }
+                    div {
+                        label { class: "block text-sm font-medium text-gray-700 mb-2", "Blood Group" }
+                        input {
+                            class: "border rounded p-2 w-full",
+                            placeholder: "e.g., O+",
+                        }
+                    }
+                }
+                
+                div { class: "grid grid-cols-1 sm:grid-cols-2 gap-4",
+                    div {
+                        label { class: "block text-sm font-medium text-gray-700 mb-2", "Marital Status" }
+                        input {
+                            class: "border rounded p-2 w-full",
+                            placeholder: "Marital status",
+                        }
+                    }
+                    div {
+                        label { class: "block text-sm font-medium text-gray-700 mb-2", "Nationality" }
+                        input {
+                            class: "border rounded p-2 w-full",
+                            placeholder: "Nationality",
+                        }
+                    }
+                    div {
+                        label { class: "block text-sm font-medium text-gray-700 mb-2", "Phone Number" }
+                        input {
+                            class: "border rounded p-2 w-full",
+                            r#type: "tel",
+                            placeholder: "Phone number",
+                        }
+                    }
+                    div {
+                        label { class: "block text-sm font-medium text-gray-700 mb-2", "Emergency Contact Name" }
+                        input {
+                            class: "border rounded p-2 w-full",
+                            placeholder: "Emergency contact name",
+                        }
+                    }
+                    div {
+                        label { class: "block text-sm font-medium text-gray-700 mb-2", "Emergency Contact Phone" }
+                        input {
+                            class: "border rounded p-2 w-full",
+                            r#type: "tel",
+                            placeholder: "Emergency contact phone",
+                        }
+                    }
+                    div {
+                        label { class: "block text-sm font-medium text-gray-700 mb-2", "Permanent Address" }
+                        textarea {
+                            class: "border rounded p-2 w-full resize-none",
+                            rows: 2,
+                            placeholder: "Permanent address",
+                        }
+                    }
+                    div {
+                        label { class: "block text-sm font-medium text-gray-700 mb-2", "Current Address" }
+                        textarea {
+                            class: "border rounded p-2 w-full resize-none",
+                            rows: 2,
+                            placeholder: "Current address",
+                        }
+                    }
+                }
+                
+                button {
+                    class: "w-full py-2 px-4 bg-primary text-white rounded hover:bg-primary/90 disabled:opacity-50 transition-colors mt-3",
+                    disabled: *updating,
+                    onclick: move |_| {
+                        handle_update("update".to_string());
+                    },
+                    { if *updating { "Updating..." } else { "Save Changes" } }
+                }
+            }
+        }
+        }
+    }
+}

@@ -1,0 +1,281 @@
+use dioxus::prelude::*;
+use dioxus::hooks::use_signal;
+use dioxus::hooks::use_effect;
+
+// API helper
+fn api_post(path: &str, data: String) -> String {
+    format!("POST {} with data: {}", path, data)
+}
+
+fn api_get(path: &str) -> String {
+    format!("GET {}", path)
+}
+
+#[component]
+fn OnboardingPage() -> Element {
+    // State for new hires
+    let mut new_hires = use_signal(|| Vec::new());
+    // State for document uploads
+    let mut document_uploads = use_signal(|| Vec::new());
+    // State for 30-60-90 day checklist
+    let mut checklist_items = use_signal(|| Vec::new());
+    let mut loading = use_signal(|| true);
+
+    // Fetch onboarding data on mount
+    use_effect(move || {
+        // Simulate API call for new hires
+        new_hires.set(rsx! {
+            rsx! {
+                rsx! {
+                    id: "hire-1",
+                    employee_name: "John Doe",
+                    position: "Software Engineer",
+                    start_date: "2024-01-15",
+                    document_status: "complete",
+                    equipment: ["laptop", "monitor"],
+                    checklist_progress: 80,
+                },
+                rsx! {
+                    id: "hire-2",
+                    employee_name: "Jane Smith",
+                    position: "HR Specialist",
+                    start_date: "2024-02-01",
+                    document_status: "in_progress",
+                    equipment: ["laptop"],
+                    checklist_progress: 45,
+                }
+        });
+        // Simulate document uploads
+        document_uploads.set(rsx! {
+            rsx! {
+                rsx! {
+                    id: "doc-1",
+                    employee_id: "hire-1",
+                    document_type: "ID Proof",
+                    file_name: "passport.pdf",
+                    upload_status: "completed",
+                    uploaded_at: "2024-01-10",
+                },
+                rsx! {
+                    id: "doc-2",
+                    employee_id: "hire-1",
+                    document_type: "Address Proof",
+                    file_name: "utility_bill.pdf",
+                    upload_status: "completed",
+                    uploaded_at: "2024-01-10",
+                },
+                rsx! {
+                    id: "doc-3",
+                    employee_id: "hire-2",
+                    document_type: "Bank Details",
+                    file_name: "bank_info.pdf",
+                    upload_status: "pending",
+                    uploaded_at: null,
+                }
+        });
+        // Simulate 30-60-90 day checklist
+        checklist_items.set(rsx! {
+            rsx! {
+                rsx! {
+                    id: "check-1",
+                    day: "Day 1-30",
+                    title: "Setup and Orientation",
+                    items: ["System access provisioned", "Email account created", "Team introductions"],
+                    progress: 100,
+                },
+                rsx! {
+                    id: "check-2",
+                    day: "Day 31-60",
+                    title: "Skill Development",
+                    items: ["Training completed", "Project assignment", "Mentor meeting"],
+                    progress: 65,
+                },
+                rsx! {
+                    id: "check-3",
+                    day: "Day 61-90",
+                    title: "Performance Review",
+                    items: ["30-day check-in", "Feedback session", "Goal setting"],
+                    progress: 30,
+                }
+        });
+        loading.set(false);
+    });
+
+    if *loading {
+        rsx! {
+            div {
+                "Loading onboarding data..."
+            }
+        }
+    } else {
+        rsx! {
+            div { class: "p-4 sm:p-6 max-w-2xl mx-auto",
+                h2 { class: "text-2xl font-bold mb-6", "Onboarding Management" },
+                
+                // New Hires Section
+                div { class: "mb-6 p-4 bg-white rounded-lg shadow-sm",
+                    h3 { class: "text-lg font-medium mb-4", "New Hires" },
+                    if new_hires().is_empty() {
+                        p { class: "text-gray-500", "No new hires found. Start the onboarding process above." }
+                    } else {
+                        div { class: "overflow-x-auto",
+                            table { class: "w-full border-collapse border border-gray-200 rounded-lg overflow-hidden",
+                                thead {
+                                    tr { class: "border-b border-gray-300 bg-gray-50",
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Employee" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Position" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Start Date" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Doc Status" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Equipment" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Checklist Progress" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Actions" }
+                                    }
+                                }
+                                tbody {
+                                    {new_hires().iter().map(|hire| {
+                                        rsx! {
+                                            tr { class: "hover:bg-gray-50",
+                                                td { class: "p-3 text-sm font-medium text-gray-700", "{hire.employee_name}" }
+                                                td { class: "p-3 text-sm text-gray-500", "{hire.position}" }
+                                                td { class: "p-3 text-sm text-gray-500", "{hire.start_date}" }
+                                                td { class: "p-3 text-sm text-gray-500",
+                                                    span { class: "badge badge-{hire.document_status-badge}", "{hire.document_status}" }
+                                                }
+                                                td { class: "p-3 text-sm text-gray-500",
+                                    {hire.equipment.iter().map(|e| format!("<span class='badge badge-primary mr-1'>{e}</span>").collect::<String>())}
+                                }
+                                                td { class: "p-3 text-sm font-medium text-gray-800",
+                                    progress_bar(&hire.checklist_progress)
+                                }
+                                                td { class: "p-3",
+                                                    div {
+                                                        button {
+                                                            class: "text-primary hover:text-primary/90 text-sm font-medium mr-1",
+                                                            onclick: move |_| {
+                                                                println!("Onboard employee: {:?}", hire.id);
+                                                            }
+                                                            "Onboard"
+                                                        }
+                                                        button {
+                                                            class: "text-gray-600 hover:text-gray-800 text-sm font-medium ml-1",
+                                                            onclick: move |_| {
+                                                                println!("View details for: {:?}", hire.id);
+                                                            }
+                                                            "Details"
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }).collect::<Vec<_>>()}
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                // Document Upload Section
+                div { class: "mb-6 p-4 bg-white rounded-lg shadow-sm",
+                    h3 { class: "text-lg font-medium mb-4", "Document Upload" },
+                    if document_uploads().is_empty() {
+                        p { class: "text-gray-500", "No documents uploaded yet." }
+                    } else {
+                        div { class: "overflow-x-auto",
+                            table { class: "w-full border-collapse border border-gray-200 rounded-lg overflow-hidden",
+                                thead {
+                                    tr { class: "border-b border-gray-300 bg-gray-50",
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Document Type" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "File Name" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Status" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Uploaded At" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Actions" }
+                                    }
+                                }
+                                tbody {
+                                    {document_uploads().iter().map(|doc| {
+                                        rsx! {
+                                            tr { class: "hover:bg-gray-50",
+                                                td { class: "p-3 text-sm font-medium text-gray-700", "{doc.document_type}" }
+                                                td { class: "p-3 text-sm text-gray-500", "{doc.file_name}" }
+                                                td { class: "p-3 text-sm text-gray-500",
+                                                    span { class: "badge badge-{doc.upload_status-badge}", "{doc.upload_status}" }
+                                                }
+                                                td { class: "p-3 text-sm text-gray-500", "{doc.uploaded_at}" }
+                                                td { class: "p-3",
+                                                    div {
+                                                        button {
+                                                            class: "text-primary hover:text-primary/90 text-sm font-medium mr-1",
+                                                            onclick: move |_| {
+                                                                println!("Re-upload document: {:?}", doc.id);
+                                                            }
+                                                            "Re-upload"
+                                                        }
+                                                        button {
+                                                            class: "text-gray-600 hover:text-gray-800 text-sm font-medium ml-1",
+                                                            onclick: move |_| {
+                                                                println!("View document: {:?}", doc.id);
+                                                            }
+                                                            "View"
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }).collect::<Vec<_>>()}
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                // 30-60-90 Day Checklist Section
+                div { class: "mb-6 p-4 bg-white rounded-lg shadow-sm",
+                    h3 { class: "text-lg font-medium mb-4", "30-60-90 Day Checklist" },
+                    if checklist_items().is_empty() {
+                        p { class: "text-gray-500", "No checklist items found." }
+                    } else {
+                        div { class: "space-y-4",
+                            {checklist_items().iter().map(|check| {
+                                rsx! {
+                                    div { class: "p-4 border rounded-lg",
+                                        h4 { class: "text-sm font-medium mb-2", "{check.day}: {check.title}" }
+                                        p { class: "text-xs text-gray-500 mb-2", "Progress: {check.progress}%" }
+                                        div { class: "progress-bar",
+                                            div { class: "progress-fill", style: "width: {check.progress}%;" }
+                                        }
+                                        ul { class: "text-sm text-gray-700 mt-2",
+                                            {check.items.iter().map(|item| {
+                                                rsx! {
+                                                    li { class: "mb-1", "{item}" }
+                                                }
+                            }).collect::<Vec<_>>()}
+                        }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Helper functions
+fn progress_bar(percentage: &i32) -> Element {
+    let pct = *percentage;
+    rsx! {
+        div { class: "flex items-center text-xs",
+            div { class: "flex-1 bg-gray-200 rounded-full h-2", style: "width: {pct}%; height: 100%; background: #10b981; border-radius: 9999px;" }
+            span { class: "ml-2 text-gray-600", "{pct}%" }
+        }
+    }
+}
+
+// Helper for badge class based on document status
+fn document_status-badge(status: &str) -> &'static str {
+    match status {
+        "complete" => "primary",
+        "in_progress" => "warning",
+        _ => "secondary",
+    }
+}

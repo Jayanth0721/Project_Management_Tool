@@ -1,0 +1,180 @@
+use dioxus::prelude::*;
+use dioxus::hooks::use_signal;
+use dioxus::hooks::use_effect;
+
+// API helper
+fn api_get(path: &str) -> String {
+    format!("API GET: {}", path)
+}
+
+#[component]
+fn TaxDeclarationPage() -> Element {
+    // State for tax declarations
+    let mut declarations = use_signal(|| Vec::new());
+    let mut loading = use_signal(|| true);
+    let mut submitting = use_signal(|| false);
+
+    // Fetch declarations on mount
+    use_effect(move || {
+        // Simulate API call
+        declarations.set(rsx! {
+            rsx! {
+                rsx! {
+                    id: "dec-1",
+                    financial_year: "2024-25",
+                    section_80c: 150000.0,
+                    section_80d: 50000.0,
+                    section_80ttb: 10000.0,
+                    home_loan_interest: 200000.0,
+                    other_deductions: 5000.0,
+                    total_taxable_income: 800000.0,
+                    total_tax_deducted: 120000.0,
+                    status: "submitted",
+                },
+                rsx! {
+                    id: "dec-2",
+                    financial_year: "2023-24",
+                    section_80c: 120000.0,
+                    section_80d: 40000.0,
+                    section_80ttb: 5000.0,
+                    home_loan_interest: 180000.0,
+                    other_deductions: 3000.0,
+                    total_taxable_income: 750000.0,
+                    total_tax_deducted: 100000.0,
+                    status: "draft",
+                }
+            }
+        });
+        loading.set(false);
+    });
+
+    if *loading {
+        rsx! {
+            div {
+                "Loading tax declarations..."
+            }
+        }
+    } else {
+        rsx! {
+            div { class: "p-4 sm:p-6 max-w-3xl mx-auto",
+                h2 { class: "text-2xl font-bold mb-6", "Tax Declarations" },
+                
+                // Declarations List Section
+                div { class: "mb-6 p-4 bg-gray-50 rounded-lg",
+                    h3 { class: "text-lg font-medium mb-4", "Tax Declarations History" },
+                    if declarations().is_empty() {
+                        p { class: "text-gray-500", "No tax declarations found. Declarations will appear here after submission." }
+                    } else {
+                        div { class: "overflow-x-auto",
+                            table { class: "w-full border-collapse border border-gray-200 rounded-lg overflow-hidden",
+                                thead {
+                                    tr { class: "border-b border-gray-300 bg-gray-50",
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Financial Year" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Section 80C" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Section 80D" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Section 80TTB" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Home Loan Interest" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Other Deductions" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Taxable Income" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Tax Deducted" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Status" }
+                                    }
+                                }
+                                tbody {
+                                    {declarations().iter().map(|dec| {
+                                        rsx! {
+                                            tr { class: "hover:bg-gray-50",
+                                                td { class: "p-3 text-sm font-medium text-gray-700", "{dec.financial_year}" }
+                                                td { class: "p-3 text-right text-sm font-medium text-gray-800", "₹{dec.section_80c.to_localeString()}" }
+                                                td { class: "p-3 text-right text-sm font-medium text-gray-800", "₹{dec.section_80d.to_localeString()}" }
+                                                td { class: "p-3 text-right text-sm font-medium text-gray-800", "₹{dec.section_80ttb.to_localeString()}" }
+                                                td { class: "p-3 text-right text-sm font-medium text-gray-800", "₹{dec.home_loan_interest.to_localeString()}" }
+                                                td { class: "p-3 text-right text-sm font-medium text-gray-800", "₹{dec.other_deductions.to_localeString()}" }
+                                                td { class: "p-3 text-right text-sm font-medium text-gray-800", "₹{dec.total_taxable_income.to_localeString()}" }
+                                                td { class: "p-3 text-right text-sm font-medium text-gray-800", "₹{dec.total_tax_deducted.to_localeString()}" }
+                                                td { class: "p-3 text-sm text-gray-500", "{dec.status}" }
+                                            }
+                                        }
+                                    }).collect::<Vec<_>>()}
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                // Tax Declaration Form
+                div { class: "mb-6 p-4 bg-white rounded-lg shadow-sm",
+                    h3 { class: "text-lg font-medium mb-4", "Submit Tax Declaration" },
+                    form {
+                        onsubmit: move |e| {
+                            e.prevent_default();
+                            submitting.set(true);
+                            // Handle submission
+                            println!("Tax declaration submitted");
+                            submitting.set(false);
+                        },
+                        div { class: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Financial Year" }
+                                input {
+                                    class: "border rounded p-2 w-full",
+                                    placeholder: "e.g., 2024-25",
+                                }
+                            }
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Section 80C (₹)" }
+                                input {
+                                    class: "border rounded p-2 w-full",
+                                    r#type: "number",
+                                    min: "0",
+                                    step: "100",
+                                    placeholder: "Investments under 80C",
+                                }
+                            }
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Section 80D (₹)" }
+                                input {
+                                    class: "border rounded p-2 w-full",
+                                    r#type: "number",
+                                    min: "0",
+                                    step: "100",
+                                    placeholder: "Investments under 80D",
+                                }
+                            }
+                        }
+                        div { class: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Home Loan Interest (₹)" }
+                                input {
+                                    class: "border rounded p-2 w-full",
+                                    r#type: "number",
+                                    min: "0",
+                                    step: "100",
+                                    placeholder: "Home loan interest amount",
+                                }
+                            }
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Other Deductions (₹)" }
+                                input {
+                                    class: "border rounded p-2 w-full",
+                                    r#type: "number",
+                                    min: "0",
+                                    step: "100",
+                                    placeholder: "Other deductible amounts",
+                                }
+                            }
+                        }
+                        div { class: "mt-4",
+                            button {
+                                class: "w-full py-2 px-4 bg-primary text-white rounded hover:bg-primary/90 transition-colors disabled:opacity-50",
+                                disabled: *submitting,
+                                r#type: "submit",
+                                { if *submitting { "Submitting..." } else { "Submit Declaration" } }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

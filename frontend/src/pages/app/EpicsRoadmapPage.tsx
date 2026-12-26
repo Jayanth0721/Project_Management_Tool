@@ -86,6 +86,8 @@ export function EpicsRoadmapPage() {
 
   if (loading) return <div className="flex justify-center py-24"><Spinner /></div>;
 
+  const backlogEpics = epicsBySprint["__backlog__"] ?? [];
+
   return (
     <div className="space-y-6 pb-10">
       {/* Header */}

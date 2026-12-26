@@ -1,0 +1,218 @@
+use dioxus::prelude::*;
+use dioxus::hooks::use_signal;
+use dioxus::hooks::use_effect;
+
+// API helper
+fn api_post(path: &str, data: String) -> String {
+    format!("POST {} with data: {}", path, data)
+}
+
+fn api_get(path: &str) -> String {
+    format!("GET {}", path)
+}
+
+// Helper for checklist progress
+fn progress_bar(percentage: &i32) -> Element {
+    let pct = *percentage;
+    rsx! {
+        div { class: "flex items-center text-xs",
+            div { class: "flex-1 bg-gray-200 rounded-full h-2", style: "width: {pct}%; height: 100%; background: #10b981; border-radius: 9999px;" }
+            span { class: "ml-2 text-gray-600", "{pct}%" }
+        }
+    }
+}
+
+// Helper for badge class based on document status
+fn document_statusBadge(status: &str) -> &'static str {
+    match status {
+        "complete" => "primary",
+        "in_progress" => "warning",
+        _ => "secondary",
+    }
+}
+
+#[component]
+fn OffboardingPage() -> Element {
+    // State for offboarding records
+    let mut offboardings = use_signal(|| Vec::new());
+    let mut loading = use_signal(|| true);
+
+    // Fetch offboarding data on mount
+    use_effect(move || {
+        offboardings.set(vec![
+            rsx! {
+                rsx! {
+                    id: "offb-1",
+                    employee_name: "John Doe",
+                    position: "Software Engineer",
+                    last_day: "2024-01-15",
+                    document_status: "complete",
+                    equipment_returned: ["laptop", "monitor"],
+                    settlement_status: "pending",
+                },
+                rsx! {
+                    id: "offb-2",
+                    employee_name: "Jane Smith",
+                    position: "HR Specialist",
+                    last_day: "2024-02-01",
+                    document_status: "in_progress",
+                    equipment_returned: ["laptop"],
+                    settlement_status: "processing",
+            }
+        ]);
+        loading.set(false);
+    });
+
+    if *loading {
+        rsx! {
+            div {
+                "Loading offboarding data..."
+            }
+        }
+    } else {
+        rsx! {
+            div { class: "p-4 sm:p-6 max-w-2xl mx-auto",
+                h2 { class: "text-2xl font-bold mb-6", "Offboarding Management" },
+                
+                // Offboarding Records Section
+                div { class: "mb-6 p-4 bg-white rounded-lg shadow-sm",
+                    h3 { class: "text-lg font-medium mb-4", "Offboarding Records" },
+                    if offboardings().is_empty() {
+                        p { class: "text-gray-500", "No offboarding records found." }
+                    } else {
+                        div { class: "overflow-x-auto",
+                            table { class: "w-full border-collapse border border-gray-200 rounded-lg overflow-hidden",
+                                thead {
+                                    tr { class: "border-b border-gray-300 bg-gray-50",
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Employee" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Position" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Last Day" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Doc Status" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Equipment Returned" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Settlement" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Actions" }
+                                    }
+                                }
+                                tbody {
+                                    {offboardings().iter().map(|offb| {
+                                        rsx! {
+                                            tr { class: "hover:bg-gray-50",
+                                                td { class: "p-3 text-sm font-medium text-gray-700", "{offb.employee_name}" }
+                                                td { class: "p-3 text-sm text-gray-500", "{offb.position}" }
+                                                td { class: "p-3 text-sm text-gray-500", "{offb.last_day}" }
+                                                td { class: "p-3 text-sm text-gray-500",
+                                                    span { class: "badge badge-{offb.document_statusBadge(offb.document_status)}", "{offb.document_status}" }
+                                                }
+                                                td { class: "p-3 text-sm text-gray-500",
+                                                    {offb.equipment_returned.iter().map(|e| format!("<span class='badge badge-primary mr-1'>{e}</span>").collect::<String>())}
+                                                }
+                                                td { class: "p-3 text-sm text-gray-500",
+                                                    span { class: "badge badge-{offb.settlement_statusBadge(offb.settlement_status)}", "{offb.settlement_status}" }
+                                                }
+                                                td { class: "p-3",
+                                                    div {
+                                                        button {
+                                                            class: "text-primary hover:text-primary/90 text-sm font-medium mr-1",
+                                                            onclick: move |_| {
+                                                                println!("Process offboarding: {:?}", offb.id);
+                                                            }
+                                                            "Process"
+                                                        }
+                                                        button {
+                                                            class: "text-gray-600 hover:text-gray-800 text-sm font-medium ml-1",
+                                                            onclick: move |_| {
+                                                                println("View details for: {:?}", offb.id);
+                                                            }
+                                                            "Details"
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }).collect::<Vec<_>>()}
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                // New Offboarding Record Form
+                div { class: "mb-6 p-4 bg-white rounded-lg shadow-sm",
+                    h3 { class: "text-lg font-medium mb-4", "Start New Offboarding" },
+                    form {
+                        onsubmit: move |e| {
+                            e.prevent_default();
+                            // Handle offboarding start
+                            println!("New offboarding started");
+                        },
+                        div { class: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Employee Name" }
+                                input {
+                                    class: "border rounded p-2 w-full",
+                                    placeholder: "Full name",
+                                }
+                            }
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Position" }
+                                input {
+                                    class: "border rounded p-2 w-full",
+                                    placeholder: "e.g., Software Engineer",
+                                }
+                            }
+                        }
+                        div { class: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Last Working Day" }
+                                input {
+                                    r#type: "date",
+                                    class: "border rounded p-2 w-full",
+                                }
+                            }
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Document Status" }
+                                select {
+                                    option { value: "complete", "Complete" }
+                                    option { value: "in_progress", "In Progress" }
+                                    option { value: "pending", "Pending" }
+                                }
+                            }
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Equipment Returned" }
+                                input {
+                                    class: "border rounded p-2 w-full",
+                                    placeholder: "e.g., laptop, monitor",
+                                }
+                            }
+                        }
+                        div { class: "grid grid-cols-2 gap-2",
+                            rsx! {
+                                {["Complete", "Pending", "Processing"].iter().map(|status| {
+                                    rsx! {
+                                        div {
+                                            input {
+                                                r#type: "radio",
+                                                class: "border rounded w-4 h-4 mr-2",
+                                                name: "settlement_status",
+                                                value: status,
+                                            }
+                                            label { class: "text-sm text-gray-700", "{status}" }
+                                        }
+                                    }
+                                })
+                                }
+                            }
+                        }
+                        div { class: "mt-4",
+                            button {
+                                class: "w-full py-2 px-4 bg-primary text-white rounded hover:bg-primary/90 transition-colors disabled:opacity-50",
+                                r#type: "submit",
+                                "Start Offboarding"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
