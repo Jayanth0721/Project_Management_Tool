@@ -1,0 +1,45 @@
+name: Dioxus WASM Build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Cancel In-progress Runs
+        uses: sty cancel-in-progress@v4
+        with:
+          access_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Dioxus target
+        run: rustup target add wasm32-unknown-unknown
+
+      - name: Install Trunk (WASM builder)
+        run: cargo install trunk --version 0.7.2
+
+      - name: Install Release CHOST
+        run: rustup target add x86_64-pc-windows-gnu
+
+      - name: Build Dioxus WASM
+        run: |
+          dx build --target wasm32-unknown-unknown --release
+
+      - name: Upload WASM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bloomcraft-wasm
+          path: target/wasm32-unknown-unknown/release/*.wasm
+          retention-days: 1
+
+      - name: Deploy Feedback
+        if: github.ref == 'refs/heads/main'
+        run: echo "WASM build successful! Deploy to GitHub Pages manually or via additional workflow."

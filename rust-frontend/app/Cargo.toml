@@ -8,6 +8,16 @@ rust-version.workspace = true
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[[bin]]
+name = "bloomcraft-desktop"
+path = "src/bin/desktop.rs"
+required-features = ["desktop"]
+
+[[bin]]
+name = "bloomcraft-mobile"
+path = "src/bin/mobile.rs"
+required-features = ["mobile"]
+
 [features]
 default = ["web"]
 web = ["dioxus/web"]

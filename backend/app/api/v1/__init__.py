@@ -25,12 +25,17 @@ from app.api.v1.issue_management import router as issue_management_router
 from app.api.v1.automation import router as automation_router
 from app.api.v1.page_extras import router as page_extras_router
 from app.api.v1.crosslink import router as crosslink_router
+from app.api.v1.payroll import router as payroll_router
+from app.api.v1.attendance import router as attendance_router
+from app.api.v1.employee_self_service import router as employee_self_service_router
 
 # Ensure new models are registered in SQLAlchemy metadata
 import app.models.issue_management  # noqa: F401
 import app.models.automation  # noqa: F401
 import app.models.page_template  # noqa: F401
 import app.models.crosslink  # noqa: F401
+import app.models.payroll  # noqa: F401
+import app.models.attendance  # noqa: F401
 
 api_router = APIRouter()
 
@@ -60,3 +65,5 @@ api_router.include_router(issue_management_router, tags=["issue-management"])
 api_router.include_router(automation_router, tags=["automation"])
 api_router.include_router(page_extras_router, tags=["page-extras"])
 api_router.include_router(crosslink_router, tags=["crosslink"])
+api_router.include_router(payroll_router, prefix="/payroll", tags=["payroll"])
+api_router.include_router(attendance_router, prefix="/attendance", tags=["attendance"])

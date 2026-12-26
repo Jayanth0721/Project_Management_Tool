@@ -29,6 +29,10 @@ import { AppearancePage } from "@/pages/app/AppearancePage";
 import { NotificationPrefsPage } from "@/pages/app/NotificationPrefsPage";
 import { EpicsRoadmapPage } from "@/pages/app/EpicsRoadmapPage";
 import { AutomationPage } from "@/pages/app/AutomationPage";
+import { EmployeeProfilePage } from "@/pages/employee-self/EmployeeProfilePage";
+import { PayslipHistoryPage } from "@/pages/employee-self/PayslipHistoryPage";
+import { LeaveManagementPage } from "@/pages/employee-self/LeaveManagementPage";
+import { TaxDeclarationPage } from "@/pages/employee-self/TaxDeclarationPage";
 
 const rootRoute = createRootRoute({
   component: () => <Outlet />,
@@ -158,6 +162,36 @@ const automationRoute = createRoute({
   component: AutomationPage,
 });
 
+const employeeSelfRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/employee-self",
+  component: () => <Outlet />,
+});
+
+const employeeProfileRoute = createRoute({
+  getParentRoute: () => employeeSelfRoute,
+  path: "/profile",
+  component: EmployeeProfilePage,
+});
+
+const payslipHistoryRoute = createRoute({
+  getParentRoute: () => employeeSelfRoute,
+  path: "/payslips",
+  component: PayslipHistoryPage,
+});
+
+const leaveManagementRoute = createRoute({
+  getParentRoute: () => employeeSelfRoute,
+  path: "/leave",
+  component: LeaveManagementPage,
+});
+
+const taxDeclarationRoute = createRoute({
+  getParentRoute: () => employeeSelfRoute,
+  path: "/tax-declarations",
+  component: TaxDeclarationPage,
+});
+
 const spaceRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/spaces/$spaceKey",
@@ -203,6 +237,10 @@ const routeTree = rootRoute.addChildren([
     ganttRoute,
     roadmapRoute,
     automationRoute,
+    employeeProfileRoute,
+    payslipHistoryRoute,
+    leaveManagementRoute,
+    taxDeclarationRoute,
     spacesRoute,
     spaceRoute,
     pageCreateRoute,
