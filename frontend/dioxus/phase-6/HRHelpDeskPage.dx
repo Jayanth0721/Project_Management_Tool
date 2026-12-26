@@ -1,0 +1,197 @@
+use dioxus::prelude::*;
+use dioxus::hooks::use_signal;
+use dioxus::hooks::use_effect;
+
+// API helper
+fn api_post(path: &str, data: String) -> String {
+    format!("POST {} with data: {}", path, data)
+}
+
+fn api_get(path: &str) -> String {
+    format!("GET {}", path)
+}
+
+// Helper for request category badge
+fn category_badge(category: &str) -> &'static str {
+    match category {
+        "leave" => "primary",
+        "policy" => "success",
+        "payroll" => "warning",
+        "benefits" => "info",
+        "general" => "secondary",
+        _ => "secondary",
+    }
+}
+
+// Helper for SLA status badge
+fn sla_badge(status: &str) -> &'static str {
+    match status {
+        "on-time" => "success",
+        "pending" => "warning",
+        "overdue" => "destructive",
+        _ => "secondary",
+    }
+}
+
+#[component]
+fn HRHelpDeskPage() -> Element {
+    // State for HR tickets/Requests
+    let mut tickets = use_signal(|| Vec::new());
+    let mut loading = use_signal(|| true);
+
+    // Fetch tickets on mount
+    use_effect(move || {
+        tickets.set(vec![
+            rsx! {
+                rsx! {
+                    id: "ticket-1",
+                    category: "leave",
+                    title: "Annual Leave Request",
+                    description: "Request for 15 days of annual leave in March",
+                    requester: "Alice Johnson",
+                    status: "approved",
+                    created_at: "2024-01-10",
+                    sla: "on-time",
+                },
+                rsx! {
+                    id: "ticket-2",
+                    category: "payroll",
+                    title: "Payslip Inquiry",
+                    description: "Need duplicate payslip for January",
+                    requester: "Bob Smith",
+                    status: "pending",
+                    created_at: "2024-01-12",
+                    sla: "pending",
+            }
+        ]);
+        loading.set(false);
+    });
+
+    if *loading {
+        rsx! {
+            div {
+                "Loading HR tickets..."
+            }
+        }
+    } else {
+        rsx! {
+            div { class: "p-4 sm:p-6 max-w-2xl mx-auto",
+                h2 { class: "text-2xl font-bold mb-6", "HR Help Desk" },
+                
+                // Tickets Section
+                div { class: "mb-6 p-4 bg-white rounded-lg shadow-sm",
+                    h3 { class: "text-lg font-medium mb-4", "HR Requests" },
+                    if tickets().is_empty() {
+                        p { class: "text-gray-500", "No HR requests found." }
+                    } else {
+                        div { class: "overflow-x-auto",
+                            table { class: "w-full border-collapse border border-gray-200 rounded-lg overflow-hidden",
+                                thead {
+                                    tr { class: "border-b border-gray-300 bg-gray-50",
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Request" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Category" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Requester" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Status" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "SLA" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Actions" }
+                                    }
+                                }
+                                tbody {
+                                    {tickets().iter().map(|ticket| {
+                                        rsx! {
+                                            tr { class: "hover:bg-gray-50",
+                                                td { class: "p-3 text-sm font-medium text-gray-700", "{ticket.title}" }
+                                                td { class: "p-3 text-sm text-gray-500",
+                                                    span { class: "badge badge-{category_badge(ticket.category)}", "{ticket.category}" }
+                                                }
+                                                td { class: "p-3 text-sm text-gray-500", "{ticket.requester}" }
+                                                td { class: "p-3 text-sm text-gray-500",
+                                                    span { class: "badge badge-{sla_badge(ticket.sla)}", "{ticket.sla}" }
+                                                }
+                                                td { class: "p-3 text-sm text-gray-500", "{ticket.created_at}" }
+                                                td { class: "p-3",
+                                                    div {
+                                                        button {
+                                                            class: "text-primary hover:text-primary/90 text-sm font-medium mr-1",
+                                                            onclick: move |_| {
+                                                                println!("View ticket: {:?}", ticket.id);
+                                                            }
+                                                            "View"
+                                                        }
+                                                        button {
+                                                            class: "text-gray-600 hover:text-gray-800 text-sm font-medium ml-1",
+                                                            onclick: move |_| {
+                                                                println!("Update ticket: {:?}", ticket.id);
+                                                            }
+                                                            "Update"
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }).collect::<Vec<_>>()}
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                // Create New Ticket Form
+                div { class: "mb-6 p-4 bg-white rounded-lg shadow-sm",
+                    h3 { class: "text-lg font-medium mb-4", "Submit New HR Request" },
+                    form {
+                        onsubmit: move |e| {
+                            e.prevent_default();
+                            // Handle ticket submission
+                            println!("New HR request submitted");
+                        },
+                        div { class: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Category" }
+                                select {
+                                    option { value: "leave", "Leave" }
+                                    option { value: "policy", "Policy" }
+                                    option { value: "payroll", "Payroll" }
+                                    option { value: "benefits", "Benefits" }
+                                    option { value: "general", "General" }
+                                }
+                            }
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Title" }
+                                input {
+                                    class: "border rounded p-2 w-full",
+                                    placeholder: "e.g., Annual Leave Request",
+                                }
+                            }
+                        }
+                        div { class: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Description" }
+                                textarea {
+                                    class: "border rounded p-2 w-full resize-none",
+                                    rows: 3,
+                                    placeholder: "Describe your request in detail...",
+                                }
+                            }
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Urgency" }
+                                select {
+                                    option { value: "normal", "Normal" }
+                                    option { value: "high", "High" }
+                                    option { value: "urgent", "Urgent" }
+                                }
+                            }
+                        }
+                        div { class: "mt-4",
+                            button {
+                                class: "w-full py-2 px-4 bg-primary text-white rounded hover:bg-primary/90 transition-colors disabled:opacity-50",
+                                r#type: "submit",
+                                "Submit Request"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

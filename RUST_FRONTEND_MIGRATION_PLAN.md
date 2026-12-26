@@ -18,9 +18,9 @@ This is a plan and test specification, not evidence that the migration has start
 
 ## Recommendation and decision gate
 
-**Recommended target: Leptos, compiled to WebAssembly and rendered as a client-side browser application.** This matches the repository's existing SPA and keeps the Python API as the service boundary. It avoids introducing a Rust server or changing backend behavior as part of a frontend rewrite.
+**Recommended target: Dioxus, compiled to WebAssembly and rendered as a client-side browser application.** This matches the repository's existing SPA and keeps the Python API as the service boundary. It avoids introducing a Rust server or changing backend behavior as part of a frontend rewrite.
 
-This is a recommendation, not a measured framework comparison. Before implementation, confirm the team's Rust/WASM experience and deployment constraints. Dioxus is a credible alternative if sharing UI with native targets is an actual requirement; Yew is another browser/WASM option. This project currently declares a browser frontend, so cross-platform targets should not be assumed.
+This is a recommendation, not a measured framework comparison. Before implementation, confirm the team's Rust/WASM experience and deployment constraints. Yew is another browser/WASM option. Dioxus enables shared UI code across web, Android, iOS, and desktop when native targets are required. This project currently declares a browser frontend, so cross-platform targets should not be assumed.
 
 ## Goals and non-goals
 

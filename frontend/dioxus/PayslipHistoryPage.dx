@@ -1,0 +1,100 @@
+use dioxus::prelude::*;
+use dioxus::hooks::use_signal;
+use dioxus::hooks::use_effect;
+
+// API helper - in a real app, you'd use a proper HTTP client
+fn api_get(path: &str) -> String {
+    format!("API GET: {}", path)
+}
+
+#[component]
+fn PayslipHistoryPage() -> Element {
+    // State for payslips data
+    let mut payslips = use_signal(|| Vec::new());
+    let mut loading = use_signal(|| true);
+
+    // Fetch payslips on mount
+    use_effect(move || {
+        // In production, use Dioxus HTTP client or reqwest
+        // Simulating API response
+        payslips.set(rsx! {
+            rsx! {
+                rsx! {
+                    id: "payslip-1",
+                    financial_year: "2024-25",
+                    period_start: "2024-01-01",
+                    period_end: "2024-03-31",
+                    gross_pay: 50000.00,
+                    net_pay: 42000.00,
+                    status: "generated",
+                },
+                rsx! {
+                    id: "payslip-2",
+                    financial_year: "2023-24",
+                    period_start: "2023-10-01",
+                    period_end: "2023-12-31",
+                    gross_pay: 48000.00,
+                    net_pay: 40000.00,
+                    status: "downloaded",
+                }
+            }
+        });
+        loading.set(false);
+    });
+
+    if *loading {
+        rsx! {
+            div {
+                "Loading payslips..."
+            }
+        }
+    } else {
+        rsx! {
+            div { class: "p-4 sm:p-6 max-w-3xl mx-auto",
+                h2 { class: "text-2xl font-bold mb-6", "Payslip History" },
+                
+                if payslips().is_empty() {
+                    p { class: "text-gray-500 mb-6", "No payslips found. Payslips will appear here after payroll processing." }
+                } else {
+                    div { class: "overflow-x-auto",
+                        table { class: "w-full border-collapse border border-gray-200 rounded-lg overflow-hidden",
+                            thead {
+                                tr { class: "border-b border-gray-300 bg-gray-50",
+                                    th { class: "p-3 text-left text-sm font-medium text-gray-700", "Financial Year" }
+                                    th { class: "p-3 text-left text-sm font-medium text-gray-700", "Period" }
+                                    th { class: "p-3 text-left text-sm font-medium text-gray-700", "Gross Pay" }
+                                    th { class: "p-3 text-left text-sm font-medium text-gray-700", "Net Pay" }
+                                    th { class: "p-3 text-left text-sm font-medium text-gray-700", "Status" }
+                                    th { class: "p-3 text-left text-sm font-medium text-gray-700", "Actions" }
+                                }
+                            }
+                            tbody {
+                                {payslips().iter().map(|payslip| {
+                                    rsx! {
+                                        tr { class: "hover:bg-gray-50",
+                                            td { class: "p-3 text-sm font-medium text-gray-700", "{payslip.financial_year}" }
+                                            td { class: "p-3 text-sm text-gray-500", "{payslip.period_start} - {payslip.period_end}" }
+                                            td { class: "p-3 text-right text-sm font-medium text-gray-800", "₹{payslip.gross_pay.to_localeString()}" }
+                                            td { class: "p-3 text-right text-sm font-medium text-gray-800", "₹{payslip.net_pay.to_localeString()}" }
+                                            td { class: "p-3 text-sm text-gray-500", "{payslip.status}" }
+                                            td { class: "p-3",
+                                                button {
+                                                    class: "text-primary hover:text-primary/90 text-sm font-medium",
+                                                    onclick: move |_| {
+                                                        // Download payslip logic
+                                                        println!("Download payslip: {:?}", payslip.id);
+                                                    }
+                                                    "Download"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }).collect::<Vec<_>>()}
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

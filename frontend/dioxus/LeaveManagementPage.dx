@@ -1,0 +1,197 @@
+use dioxus::prelude::*;
+use dioxus::hooks::use_signal;
+use dioxus::hooks::use_effect;
+
+// API helper
+fn api_get(path: &str) -> String {
+    format!("API GET: {}", path)
+}
+
+#[component]
+fn LeaveManagementPage() -> Element {
+    // State for leave balances
+    let mut leave_balances = use_signal(|| Vec::new());
+    // State for leave requests
+    let mut leave_requests = use_signal(|| Vec::new());
+    let mut loading = use_signal(|| true);
+
+    // Fetch leave data on mount
+    use_effect(move || {
+        // Simulate API calls
+        leave_balances.set(rsx! {
+            rsx! {
+                rsx! {
+                    leave_type: "CL",
+                    annual_allocated: 12.0,
+                    used_year_to_date: 4.0,
+                    remaining_balance: 8.0,
+                },
+                rsx! {
+                    leave_type: "EL",
+                    annual_allocated: 18.0,
+                    used_year_to_date: 6.0,
+                    remaining_balance: 12.0,
+                },
+                rsx! {
+                    leave_type: "SL",
+                    annual_allocated: 10.0,
+                    used_year_to_date: 3.0,
+                    remaining_balance: 7.0,
+                },
+                rsx! {
+                    leave_type: "PL",
+                    annual_allocated: 15.0,
+                    used_year_to_date: 5.0,
+                    remaining_balance: 10.0,
+                },
+                rsx! {
+                    leave_type: "ML",
+                    annual_allocated: 12.0,
+                    used_year_to_date: 2.0,
+                    remaining_balance: 10.0,
+                },
+                rsx! {
+                    leave_type: "WFH",
+                    annual_allocated: 20.0,
+                    used_year_to_date: 8.0,
+                    remaining_balance: 12.0,
+                }
+        });
+        leave_requests.set(rsx! {
+            rsx! {
+                id: "req-1",
+                leave_type: "CL",
+                start_date: "2024-01-15",
+                end_date: "2024-01-17",
+                status: "approved",
+                reason: "Family function",
+            },
+            rsx! {
+                id: "req-2",
+                leave_type: "EL",
+                start_date: "2024-02-20",
+                end_date: "2024-02-22",
+                status: "pending",
+                reason: "Personal work",
+            }
+        });
+        loading.set(false);
+    });
+
+    if *loading {
+        rsx! {
+            div {
+                "Loading leave data..."
+            }
+        }
+    } else {
+        rsx! {
+            div { class: "p-4 sm:p-6 max-w-3xl mx-auto",
+                h2 { class: "text-2xl font-bold mb-6", "Leave Management" },
+                
+                // Leave Balances Section
+                div { class: "mb-6 p-4 bg-gray-50 rounded-lg",
+                    h3 { class: "text-lg font-medium mb-4", "Leave Balances" },
+                    div { class: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3",
+                        {leave_balances().iter().map(|balance| {
+                            rsx! {
+                                div { class: "p-3 rounded border text-center",
+                                    p { class: "text-xs text-gray-500 mb-1", "{balance.leave_type}" }
+                                    p { class: "text-2xl font-bold text-primary", "{balance.remaining_balance}" }
+                                    p { class: "text-xs text-gray-400", "Remaining" }
+                                    p { class: "text-xs text-gray-400", "Allocated: {balance.annual_allocated}" }
+                                }
+                            }
+                        }).collect::<Vec<_>>()}
+                    }
+                }
+                
+                // Leave Request Form
+                div { class: "mb-6 p-4 bg-white rounded-lg shadow-sm",
+                    h3 { class: "text-lg font-medium mb-4", "Submit Leave Request" },
+                    form {
+                        onsubmit: move |e| {
+                            e.prevent_default();
+                            // Handle form submission
+                            println!("Leave request submitted");
+                        },
+                        div { class: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Leave Type" }
+                                select {
+                                    option { value: "CL", "CL (Casual Leave)" }
+                                    option { value: "EL", "EL (Earned Leave)" }
+                                    option { value: "SL", "SL (Sick Leave)" }
+                                    option { value: "PL", "PL (Privileged Leave)" }
+                                    option { value: "ML", "ML (Medical Leave)" }
+                                    option { value: "WFH", "WFH (Work From Home)" }
+                                }
+                            }
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Start Date" }
+                                input {
+                                    r#type: "date",
+                                    class: "border rounded p-2 w-full",
+                                }
+                            }
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "End Date" }
+                                input {
+                                    r#type: "date",
+                                    class: "border rounded p-2 w-full",
+                                }
+                            }
+                        }
+                        div { class: "mt-4",
+                            textarea {
+                                class: "border rounded p-2 w-full resize-none",
+                                rows: 2,
+                                placeholder: "Reason for leave request",
+                            }
+                            button {
+                                class: "w-full py-2 px-4 bg-primary text-white rounded hover:bg-primary/90 transition-colors mt-3",
+                                r#type: "submit",
+                                "Submit Request"
+                            }
+                        }
+                    }
+                }
+                
+                // Leave Requests History
+                div {
+                    h3 { class: "text-lg font-medium mb-4", "Leave Request History" },
+                    if leave_requests().is_empty() {
+                        p { class: "text-gray-500", "No leave requests found" }
+                    } else {
+                        div { class: "overflow-x-auto",
+                            table { class: "w-full border-collapse border border-gray-200 rounded-lg overflow-hidden",
+                                thead {
+                                    tr { class: "border-b border-gray-300 bg-gray-50",
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Leave Type" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Period" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Status" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Reason" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Submitted On" }
+                                    }
+                                }
+                                tbody {
+                                    {leave_requests().iter().map(|req| {
+                                        rsx! {
+                                            tr { class: "hover:bg-gray-50",
+                                                td { class: "p-3 text-sm font-medium text-gray-700", "{req.leave_type}" }
+                                                td { class: "p-3 text-sm text-gray-500", "{req.start_date} - {req.end_date}" }
+                                                td { class: "p-3 text-sm text-gray-500", "{req.status}" }
+                                                td { class: "p-3 text-sm text-gray-500", "{req.reason}" }
+                                                td { class: "p-3 text-sm text-gray-500", "Jan 15, 2024" }
+                                            }
+                                        }
+                                    }).collect::<Vec<_>>()}
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

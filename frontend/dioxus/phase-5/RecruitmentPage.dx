@@ -1,0 +1,182 @@
+use dioxus::prelude::*;
+use dioxus::hooks::use_signal;
+use dioxus::hooks::use_effect;
+
+// API helper
+fn api_post(path: &str, data: String) -> String {
+    format!("POST {} with data: {}", path, data)
+}
+
+fn api_get(path: &str) -> String {
+    format!("GET {}", path)
+}
+
+#[component]
+fn RecruitmentPage() -> Element {
+    // State for job postings
+    let mut jobs = use_signal(|| Vec::new());
+    let mut loading = use_signal(|| true);
+
+    // Fetch jobs on mount - with full candidate pipeline including "hired" stage
+    use_effect(move || {
+        // Simulate API call with full pipeline stages
+        jobs.set(vec![
+            rsx! {
+                rsx! {
+                    id: "job-1",
+                    title: "Software Engineer",
+                    department: "Engineering",
+                    status: "open",
+                    stages: ["applied", "screened", "interviewed", "offer", "hired"],
+                    candidate_count: 45,
+                    hired_count: 3,
+                },
+                rsx! {
+                    id: "job-2",
+                    title: "HR Manager",
+                    department: "Human Resources",
+                    status: "open",
+                    stages: ["applied", "screened", "interviewed", "offer", "hired"],
+                    candidate_count: 12,
+                    hired_count: 1,
+                },
+        ]);
+        loading.set(false);
+    });
+
+    if *loading {
+        rsx! {
+            div {
+                "Loading recruitment data..."
+            }
+        }
+    } else {
+        rsx! {
+            div { class: "p-4 sm:p-6 max-w-2xl mx-auto",
+                h2 { class: "text-2xl font-bold mb-6", "Recruitment Management" },
+                
+                // Jobs Section
+                div { class: "mb-6 p-4 bg-white rounded-lg shadow-sm",
+                    h3 { class: "text-lg font-medium mb-4", "Job Postings" },
+                    if jobs().is_empty() {
+                        p { class: "text-gray-500", "No job postings found. Create your first job posting above." }
+                    } else {
+                        div { class: "overflow-x-auto",
+                            table { class: "w-full border-collapse border border-gray-200 rounded-lg overflow-hidden",
+                                thead {
+                                    tr { class: "border-b border-gray-300 bg-gray-50",
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Job Title" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Department" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Status" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Candidate Stages" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Candidates" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Hired" }
+                                        th { class: "p-3 text-left text-sm font-medium text-gray-700", "Actions" }
+                                    }
+                                }
+                                tbody {
+                                    {jobs().iter().map(|job| {
+                                        rsx! {
+                                            tr { class: "hover:bg-gray-50",
+                                                td { class: "p-3 text-sm font-medium text-gray-700", "{job.title}" }
+                                                td { class: "p-3 text-sm text-gray-500", "{job.department}" }
+                                                td { class: "p-3 text-sm text-gray-500", "{job.status}" }
+                                                td { class: "p-3 text-sm text-gray-500",
+                                                    // Display pipeline stages with progress
+                                                    div { class: "flex space-x-1",
+                                                        {job.stages.iter().map(|stage| {
+                                                            rsx! {
+                                                                span {
+                                                                    class: "badge badge-sm",
+                                                                    "{stage}"
+                                                                }
+                                                            }
+                                                        }).collect::<Vec<_>>()}
+                                                    }
+                                                }
+                                                td { class: "p-3 text-right text-sm font-medium text-gray-800", "{candidate_count}" }
+                                                td { class: "p-3 text-right text-sm font-medium text-gray-800", "{hired_count}" }
+                                                td { class: "p-3",
+                                                    div {
+                                                        button {
+                                                            class: "text-primary hover:text-primary/90 text-sm font-medium mr-1",
+                                                            onclick: move |_| {
+                                                                println!("View candidates for {:?}", job.id);
+                                                            }
+                                                            "View"
+                                                        }
+                                                        button {
+                                                            class: "text-gray-600 hover:text-gray-800 text-sm font-medium ml-1",
+                                                            onclick: move |_| {
+                                                                println!("Edit job: {:?}", job.id);
+                                                            }
+                                                            "Edit"
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }).collect::<Vec<_>>()}
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                // Create Job Form (unchanged from earlier)
+                div { class: "mb-6 p-4 bg-white rounded-lg shadow-sm",
+                    h3 { class: "text-lg font-medium mb-4", "Create New Job Posting" },
+                    form {
+                        onsubmit: move |e| {
+                            e.prevent_default();
+                            // Handle job creation
+                            println!("New job created");
+                        },
+                        div { class: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Job Title" }
+                                input {
+                                    class: "border rounded p-2 w-full",
+                                    placeholder: "e.g., Software Engineer",
+                                }
+                            }
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Department" }
+                                input {
+                                    class: "border rounded p-2 w-full",
+                                    placeholder: "e.g., Engineering",
+                                }
+                            }
+                        }
+                        div { class: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Opening Stage" }
+                                select {
+                                    option { value: "applied", "Applied" }
+                                    option { value: "screened", "Screened" }
+                                    option { value: "interviewed", "Interviewed" }
+                                    option { value: "offer", "Offer" }
+                                    option { value: "hired", "Hired" }
+                                }
+                            }
+                            div {
+                                label { class: "block text-sm font-medium text-gray-700 mb-1", "Hiring Manager" }
+                                input {
+                                    class: "border rounded p-2 w-full",
+                                    placeholder: "Select manager",
+                                }
+                            }
+                        }
+                        div { class: "mt-4",
+                            button {
+                                class: "w-full py-2 px-4 bg-primary text-white rounded hover:bg-primary/90 transition-colors disabled:opacity-50",
+                                r#type: "submit",
+                                "Create Job Posting"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
