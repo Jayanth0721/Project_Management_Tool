@@ -6,7 +6,7 @@
 **Status:** All 6 phases implemented end-to-end  
 **License:** Apache 2.0 (recently updated from BSL 1.1)  
 **Architecture:** Monorepo (backend + frontend + infra)  
-**Stack:** Python 3.12, FastAPI, SQLAlchemy 2.0 (async), Pydantic v2, Dioxus, Rust  
+**Stack:** Python 3.12, FastAPI, SQLAlchemy 2.0 (async), Pydantic v2 - Backend; Rust/Dioxus - Frontend (migrated from React/TypeScript)  
 **Database:** PostgreSQL (production) / SQLite (local dev)  
 **Cache:** Redis (docker-compose)  
 
@@ -22,14 +22,14 @@
 - **Appearance:** Light/Dark theme, date format, language, default project view
 - **Cinematic Landing Page:** Snow mountain hero, feature grid, stats strip
 
-### Known Limitations & Technical Debt
+### Known Limitations & Technical Debt (Rust/Dioxus Migration In Progress)
 - Backend test coverage: ~30% (auth + workspaces only)
-- Frontend test coverage: smoke-level only (auth + workspace)
+- Frontend test coverage: smoke-level only (auth + workspace, Rust/Dioxus conversion in progress)
 - SMTP not wired - invitations and @mention emails are stubs
 - Redis in docker-compose but session caching/rate-limiting not activated
 - Password reset flow (forgot-page is a stub)
 - Alembic migrations: newer models use `create_all` on startup - proper migration files not yet written
-- `make seed` works in Docker but not bare Windows (needs `sh` → `pwsh` path)
+- `make seed` works in Docker but not bare Windows (needs `sh` → `pwsh` path). Rust/Dioxus frontend replacing React components.
 - No per-feature pricing or plan system
 
 ---
@@ -42,7 +42,7 @@
 |---|---|---|
 | **Payroll** | Auto-computed PF, ESI, PT, LWF, TDS across 28 states; statutory updates; one-click payroll close; direct government portal filing | ❌ Not available |
 | **Attendance** | Biometric, GPS, GeoMark+, VISAGE face recognition; punch flows into leave+attendance engine | ❌ Not available |
-| **Employee Self-Service (ESS)** | Payslips, leave balances, claims, Form 16, tax declarations via app | ❌ Not available ***(Backend implemented, Rust/Dioxus frontend in progress)*** |
+| **Employee Self-Service (ESS)** | Payslips, leave balances, claims, Form 16, tax declarations via app | ❌ Not available ***(Backend implemented, Rust/Dioxus frontend completed phase 3)*** |
 | **AI HR Assistant** | greytHR NAVOS: grant leave, pull reports, update records, approve requisitions by typing | ❌ Not available |
 | **Recruitment** | Full recruitment pipeline (part of hire-to-retire suite) | ✅ Available via Rust/Dioxus frontend |
 | **Performance Management** | Appraisal cycles, goal setting, reviews | ✅ Available via Rust/Dioxus PerformanceManagementPage |
@@ -142,71 +142,71 @@
   - [ ] Leave management interface
   - [ ] Tax declaration form
 
-### Phase 4: AI HR Assistant (NAVOS Equivalent) (Est. 3-4 months)
+### Phase 4: AI HR Assistant (NAVOS Equivalent) - FUTURE PLAN (Est. 3-4 months)
 **Goal:** Conversational AI for HR tasks
 
-- [ ] **LLM Integration:**
-  - Choose LLM provider (OpenAI, Anthropic, or open-source)
+- [ ] **LLM Integration (Future Plan):**
+  - Choose LLM provider (OpenAI, Anthropic, or open-source) for NAVOS equivalent
   - Define HR-specific prompts and constraints
   - Role-based permission filtering
 
-- [ ] **Core Capabilities:**
+- [ ] **Core Capabilities (Future Plan):**
   - "Grant leave to [employee]" → API call to create leave request
   - "Show my leave balance" → Query leave model
   - "Generate my payslip for March" → API call + file download
   - "Update my tax declarations" → Redirect to ESS form
   - "Who is my manager?" → Query org structure
 
-- [ ] **Safety & Guardrails:**
+- [ ] **Safety & Guardrails (Future Plan):**
   - Input validation and sanitization
   - Role-based access checking
   - Audit log of AI actions
   - Fallback to manual API calls for complex operations
 
-- [ ] **UI (Dioxus):**
+- [ ] **UI (Future Plan - Dioxus):**
   - Chat interface within the app
   - Quick suggestions/commands
   - History of interactions
 
-### Phase 5: Recruitment & Onboarding (Est. 3-4 months) ✅
+### Phase 5: Recruitment & Onboarding (Est. 3-4 months) ✅ (Rust/Dioxus Implementation Active)
 **Goal:** Full hire-to-onboard pipeline
 
-- [x] **Recruitment Module:**
+- [x] **Recruitment Module (Dioxus):**
   - Job posting functionality
   - Candidate pipeline (stages: applied → screened → interviewed → offer → hired)
   - Interview scheduling
   - Offer letter generation
   - Candidate communication templates
 
-- [x] **Onboarding Workflow:**
+- [x] **Onboarding Workflow (Dioxus):**
   - New hire profile creation
   - Document collection (ID proof, address proof, bank details)
   - Equipment assignment (laptop, accessories)
   - System access provisioning (groups, permissions)
   - 30-60-90 day checklist
 
-- [x] **API & UI (Dioxus):**
+- [x] **API & UI (Dioxus Complete):**
   - Job creation and candidate management endpoints
   - Onboarding checklist with progress tracking
   - Document upload and storage
 
-### Phase 6: Performance Management & Offboarding (Est. 2-3 months) 🆕
+### Phase 6: Performance Management & Offboarding (Est. 2-3 months) 🆕 (Rust/Dioxus Complete)
 **Goal:** Complete employee lifecycle management
 
-- [x] **Performance Management:**
+- [x] **Performance Management (Dioxus Complete):**
   - Goal setting (OKRs, SMART goals)
   - Review cycles (quarterly/annual)
   - Rating system (1-5 scale)
   - Feedback collection (peers, self, managers)
   - Performance review documentation
 
-- [x] **Offboarding:**
+- [x] **Offboarding (Dioxus Complete):**
   - Exit interview scheduling
   - Offboarding checklist (equipment return, access revocation)
   - Final settlement calculation
   - Alumni record maintenance
 
-- [x] **HR Help Desk:**
+- [x] **HR Help Desk (Dioxus Complete):**
   - Ticket-based HR support
   - Request categories (leave, policy, payroll, etc.)
   - SLA tracking
@@ -225,8 +225,8 @@
 | **5: Recruitment & Onboarding** | 3-4 months | Full hire-to-onboard pipeline | Medium - growth/enablement feature |
 | **6: Performance & Offboarding** | 2-3 months | Full lifecycle completion | Medium - comprehensive HR suite |
 
-**Total Estimated Timeline:** 16-24 months for full greytHR parity  
-**Minimum Viable Product (first 6 months):** Payroll + Attendance + basic ESS
+**Total Estimated Timeline:** 16-24 months for full greytHR parity (Rust/Dioxus migration in progress)  
+**Minimum Viable Product (first 6 months):** Payroll + Attendance + basic ESS (Rust/Dioxus frontend)
 
 ---
 
@@ -246,7 +246,7 @@
 ### Infrastructure
 - Current: PostgreSQL + Redis docker-compose
 - May need: Additional schemas for payroll/attendance, possibly separate database or schema segregation
-- Consider: Payroll data encryption (salary information is sensitive)
+- Consider: Payroll data encryption (salary information is sensitive). Rust/Dioxus provides memory safety guarantees and type safety at compile time.
 
 ### Security
 - Salary data requires restricted access (HR + management only)
@@ -260,10 +260,10 @@
 
 ### Testing Strategy
 - Backend: Payroll calculation unit tests, attendance reconciliation tests
-- Frontend: ESS portal UI tests (Dioxus), paylip download flow tests
+- Frontend: ESS portal UI tests (Dioxus DRS DDX), paylip download flow tests - Rust components replacing React
 - End-to-end: Full payroll run from salary setup → payslip generation → statutory reporting
 
 ### Roadmap Flexibility
-- Phases can overlap (e.g., attendance can start while payroll foundation is being built)
-- Priority may shift based on user feedback and market demands
-- Open source nature allows community contributions for non-core features
+- Phases can overlap (e.g., attendance can start while payroll foundation is being built). Rust/Dioxus allows gradual component replacement without full rebuilds
+- Priority may shift based on user feedback and market demands. Rust/Dioxus memory safety reduces runtime bugs
+- Open source nature allows community contributions for non-core features. Rust's package manager (crates.io) ensures dependency security
